@@ -6,6 +6,7 @@ import type { BalanceState } from '@/hooks/useDashboardData'
 import { periodLabel } from './periodLabel'
 
 interface DashboardHeaderProps {
+  title?: string
   companyName: string | null
   balance: BalanceState
   onLogout: () => void
@@ -17,11 +18,11 @@ function PeriodText({ balance }: { balance: BalanceState }) {
   return <span>{periodLabel(balance.data.fromDate, balance.data.toDate)}</span>
 }
 
-export function DashboardHeader({ companyName, balance, onLogout }: DashboardHeaderProps) {
+export function DashboardHeader({ title = 'Dashboard financiero', companyName, balance, onLogout }: DashboardHeaderProps) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">Dashboard financiero</p>
+        <p className="text-sm text-muted-foreground">{title}</p>
         {companyName ? (
           <h1 className="font-serif text-4xl leading-none tracking-tight md:text-5xl">{companyName}</h1>
         ) : (

@@ -60,3 +60,33 @@ export function useMutation(onUnauthenticated: () => void) {
 
   return { run, pending, error, clearError: useCallback(() => setError(null), []) }
 }
+
+/**
+ * Like useApiQuery, but every new `fetcher` (new period, account or «Actualizar») shows `loading` until its own
+ * answer arrives: the screen never shows numbers from a previous period next to labels of the new one.
+ */
+export function useFreshQuery<T>(fetcher: () => Promise<T>, onUnauthenticated: () => void) {
+  const [version, setVersion] = useState(0)
+  const [result, setResult] = useState<{ fetcher: () => Promise<T>; version: number; state: QueryState<T> } | null>(null)
+
+  useEffect(() => {
+    let current = true
+    const done = (state: QueryState<T>) => { if (current) setResult({ fetcher, version, state }) }
+    fetcher().then(
+      (data) => done({ status: 'success', data }),
+      (err: unknown) => {
+        const error = toApiError(err)
+        if (!current) return
+        if (error.code === 'UNAUTHENTICATED') onUnauthenticated()
+        else done({ status: 'error', error })
+      },
+    )
+    return () => { current = false }
+  }, [fetcher, onUnauthenticated, version])
+
+  const state: QueryState<T> = result && result.fetcher === fetcher && result.version === version
+    ? result.state
+    : { status: 'loading' }
+  const reload = useCallback(() => setVersion((v) => v + 1), [])
+  return { state, reload }
+}

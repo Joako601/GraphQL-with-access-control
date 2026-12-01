@@ -1,6 +1,6 @@
 import { useDashboardData, type BalanceState } from '@/hooks/useDashboardData'
 import { isZero } from '@/lib/format'
-import { DEFAULT_PERIOD } from '@/lib/period'
+import type { Period, PeriodQuery } from '@/lib/period'
 import type { Session } from '@/lib/session'
 import { AccountsTable } from './AccountsTable'
 import { DashboardHeader } from './DashboardHeader'
@@ -12,6 +12,8 @@ import { AccessDenied, DashboardSkeleton, NoMovementsNote, RequestError } from '
 
 interface DashboardPageProps {
   session: Session
+  query: PeriodQuery
+  onApplyPeriod: (period: Period) => void
   onLogout: () => void
   onUnauthenticated: () => void
 }
@@ -41,16 +43,16 @@ function BalanceContent({ state, onRetry }: { state: BalanceState; onRetry: () =
   )
 }
 
-export function DashboardPage({ session, onLogout, onUnauthenticated }: DashboardPageProps) {
-  const { companyName, balance, load, retry } = useDashboardData(session.token, DEFAULT_PERIOD, onUnauthenticated)
+export function DashboardPage({ session, query, onApplyPeriod, onLogout, onUnauthenticated }: DashboardPageProps) {
+  const { companyName, balance, retry } = useDashboardData(session.token, query, onUnauthenticated)
 
   // Unidad III, Actividad 2: la barra lateral y el <main> viven en AppShell (App.tsx), compartidos con la
   // sección administrativa. El contenido del dashboard financiero no cambia.
   return (
     <>
       <DashboardHeader companyName={companyName} balance={balance} onLogout={onLogout} />
-      <PeriodControls loading={balance.status === 'loading'} onSubmit={(period) => void load(period)} />
-      <BalanceContent state={balance} onRetry={() => void retry()} />
+      <PeriodControls value={query.period} loading={balance.status === 'loading'} onSubmit={onApplyPeriod} />
+      <BalanceContent state={balance} onRetry={retry} />
     </>
   )
 }

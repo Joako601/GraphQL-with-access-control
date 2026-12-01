@@ -4,17 +4,19 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { DEFAULT_PERIOD, validatePeriod, type Period } from '@/lib/period'
+import { validatePeriod, type Period } from '@/lib/period'
 
 interface PeriodControlsProps {
+  /** Período aplicado (compartido por todas las secciones); el formulario parte de él. */
+  value: Period
   loading: boolean
   onSubmit: (period: Period) => void
 }
 
 const DATE_INPUT = 'h-10 rounded-full px-4 text-sm [color-scheme:dark]'
 
-export function PeriodControls({ loading, onSubmit }: PeriodControlsProps) {
-  const [period, setPeriod] = useState<Period>(DEFAULT_PERIOD)
+export function PeriodControls({ value, loading, onSubmit }: PeriodControlsProps) {
+  const [period, setPeriod] = useState<Period>(value)
   const [error, setError] = useState<string | null>(null)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
