@@ -1,0 +1,63 @@
+# Unidad III, Actividad 4: operaciones de las gráficas.
+# Todas requieren el header Authorization: Bearer <token> (mutation login).
+# La empresa sale del token; ninguna operación recibe companyId para leer series.
+# Variables de ejemplo en variables/*.json.
+
+mutation IniciarSesion($email: String!, $password: String!) {
+  login(input: { email: $email, password: $password }) { token tokenType user { id name email } }
+}
+
+# Opciones del selector de cuenta (empresa del token; me.companyId da el ID).
+query CuentasDeLaEmpresa($companyId: ID!) {
+  accounts(companyId: $companyId) { id name accountType isActive }
+}
+
+# 2.1 Gráfica por cuenta: serie diaria + balance de referencia en la misma petición.
+# El último points.balance debe ser igual a accountBalance.closingBalance.
+query SerieDeCuenta($accountId: ID!, $from: Date!, $to: Date!) {
+  accountFinancialSeries(accountId: $accountId, fromDate: $from, toDate: $to) {
+    accountId
+    accountName
+    currency
+    fromDate
+    toDate
+    openingBalance
+    closingBalance
+    points { date totalIncome totalExpense net balance }
+  }
+  accountBalance(accountId: $accountId, fromDate: $from, toDate: $to) {
+    openingBalance totalIncome totalExpense closingBalance isInRed
+  }
+}
+
+# 2.2 Comparación por cuenta y 3.2 indicadores: generalBalance (sin cambios desde la Actividad 7).
+query IndicadoresEmpresa($from: Date!, $to: Date!) {
+  generalBalance(fromDate: $from, toDate: $to) {
+    companyId currency fromDate toDate
+    openingBalance totalIncome totalExpense profit closingBalance isInRed accountsInRed
+    accounts { accountId accountName isActive openingBalance totalIncome totalExpense profit closingBalance isInRed }
+  }
+}
+
+# 3.1 Gráfica global: arranca en generalBalance.openingBalance y termina en generalBalance.closingBalance.
+query SerieDeEmpresa($from: Date!, $to: Date!) {
+  companyFinancialSeries(fromDate: $from, toDate: $to) {
+    companyId
+    currency
+    fromDate
+    toDate
+    openingBalance
+    closingBalance
+    points { date totalIncome totalExpense net balance }
+  }
+}
+
+# G10: movimiento nuevo (rol con transactions.write). Usa una idempotencyKey nueva en cada envío.
+mutation NuevoMovimiento($input: CreateTransactionInput!) {
+  createTransaction(input: $input) { id accountId transactionType amount transactionDate }
+}
+
+# Restaurar después de G10: el movimiento queda inactivo y deja de participar en las series.
+mutation AnularMovimiento($id: ID!) {
+  deleteTransaction(id: $id) { id isActive }
+}

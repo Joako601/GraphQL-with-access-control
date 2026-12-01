@@ -1,0 +1,11 @@
+{
+  "input": {
+    "idempotencyKey": "GENERA_UN_UUID_NUEVO",
+    "accountId": "ID_DE_BANCO",
+    "conceptId": "ID_DE_COBRO_DE_SERVICIOS",
+    "transactionType": "INCOME",
+    "amount": "1234.56",
+    "transactionDate": "2026-11-30T12:00:00Z",
+    "shortDescription": "G10 movimiento de prueba"
+  }
+}
