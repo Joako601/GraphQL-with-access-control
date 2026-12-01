@@ -4,6 +4,12 @@ from typing import List, Optional
 import strawberry
 
 from models.balance_types import AccountBalance, GeneralBalance, general_balance_from_dict
+from models.series_types import (
+    AccountFinancialSeries,
+    CompanyFinancialSeries,
+    account_series_from_dict,
+    company_series_from_dict,
+)
 from models.finance_types import (
     Account,
     AccountConcept,
@@ -25,6 +31,7 @@ from services import (
     account_service,
     balance_service,
     concept_service,
+    series_service,
     transaction_service,
 )
 from services.auth import leer_actor
@@ -106,6 +113,22 @@ class FinanceQuery:
     def general_balance(self, info: strawberry.Info, from_date: date, to_date: date) -> GeneralBalance:
         actor = leer_actor(info)
         return general_balance_from_dict(balance_service.balance_general(from_date, to_date, actor))
+
+    # ---------- Unidad III, Actividad 4: series diarias para las gráficas ----------
+
+    @strawberry.field(description="Un punto por día del período para una cuenta de la empresa del token.")
+    def account_financial_series(
+        self, info: strawberry.Info, account_id: strawberry.ID, from_date: date, to_date: date
+    ) -> AccountFinancialSeries:
+        actor = leer_actor(info)
+        return account_series_from_dict(series_service.serie_de_cuenta(account_id, from_date, to_date, actor))
+
+    @strawberry.field(description="Un punto por día del período para todas las cuentas de la empresa del token.")
+    def company_financial_series(
+        self, info: strawberry.Info, from_date: date, to_date: date
+    ) -> CompanyFinancialSeries:
+        actor = leer_actor(info)
+        return company_series_from_dict(series_service.serie_de_empresa(from_date, to_date, actor))
 
 
 # ==================================================
