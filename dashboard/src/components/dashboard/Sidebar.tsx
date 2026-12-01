@@ -1,4 +1,4 @@
-import { FolderTree, Landmark, LayoutDashboard, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import { ChartBar, ChartLine, FolderTree, Landmark, LayoutDashboard, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
 import { routeHref, type Route } from '@/lib/route'
 import type { SessionUser } from '@/lib/session'
 import { cn } from '@/lib/utils'
@@ -10,6 +10,13 @@ const NAV_GROUPS: readonly { title: string; items: NavItem[] }[] = [
   {
     title: 'Financiero',
     items: [{ label: 'Resumen', route: { section: 'financiero' }, icon: LayoutDashboard }],
+  },
+  {
+    title: 'Gráficas',
+    items: [
+      { label: 'Por cuenta', route: { section: 'graficas', view: 'cuenta' }, icon: ChartBar },
+      { label: 'Empresa', route: { section: 'graficas', view: 'empresa' }, icon: ChartLine },
+    ],
   },
   {
     title: 'Administración',

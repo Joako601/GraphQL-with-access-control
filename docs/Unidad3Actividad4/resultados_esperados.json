@@ -1,0 +1,405 @@
+{
+  "empresa": "Empresa Demo Gráficas",
+  "estadisticas": {
+    "periodo": "2026-11-01 a 2026-11-30",
+    "cuentas": 4,
+    "conceptos": {
+      "INCOME": 3,
+      "EXPENSE": 3
+    },
+    "movimientosActivosEnPeriodo": 44,
+    "movimientosAnterioresAlPeriodo": 6,
+    "movimientosInactivos": 1,
+    "diasConMovimientos": 25,
+    "diasSinMovimientos": [
+      "2026-11-01",
+      "2026-11-08",
+      "2026-11-15",
+      "2026-11-22",
+      "2026-11-29"
+    ],
+    "diasConIngresoYEgreso": [
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-11",
+      "2026-11-13",
+      "2026-11-17",
+      "2026-11-20",
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-26",
+      "2026-11-27",
+      "2026-11-30"
+    ],
+    "ahorroPrimerMovimiento": "2026-11-16",
+    "movimientosPorCuenta": {
+      "Banco": 15,
+      "Caja": 17,
+      "Tarjeta": 8,
+      "Ahorro": 4
+    },
+    "conceptosUsados": {
+      "Cobro de servicios": 8,
+      "Venta de contado": 12,
+      "Pago de renta": 2,
+      "Compra de insumos": 16,
+      "Pago de nómina": 3,
+      "Intereses ganados": 3
+    },
+    "importeMinimo": "42.35",
+    "importeMaximo": "15000.00"
+  },
+  "control": {
+    "fromDate": "2026-10-26",
+    "toDate": "2026-10-30",
+    "cuentas": {
+      "Banco": {
+        "openingBalance": "1000.00",
+        "totalIncome": "3000.00",
+        "totalExpense": "2200.00",
+        "profit": "800.00",
+        "closingBalance": "1800.00",
+        "isInRed": false,
+        "movimientos": 3
+      },
+      "Caja": {
+        "openingBalance": "0.00",
+        "totalIncome": "500.00",
+        "totalExpense": "700.00",
+        "profit": "-200.00",
+        "closingBalance": "-200.00",
+        "isInRed": true,
+        "movimientos": 2
+      },
+      "Ahorro": {
+        "openingBalance": "0.00",
+        "totalIncome": "0.00",
+        "totalExpense": "0.00",
+        "profit": "0.00",
+        "closingBalance": "0.00",
+        "isInRed": false,
+        "movimientos": 0
+      },
+      "Tarjeta": {
+        "openingBalance": "0.00",
+        "totalIncome": "0.00",
+        "totalExpense": "0.00",
+        "profit": "0.00",
+        "closingBalance": "0.00",
+        "isInRed": false,
+        "movimientos": 0
+      }
+    },
+    "general": {
+      "openingBalance": "1000.00",
+      "totalIncome": "3500.00",
+      "totalExpense": "2900.00",
+      "profit": "600.00",
+      "closingBalance": "1600.00",
+      "isInRed": false,
+      "accountsInRed": 1
+    },
+    "puntos": [
+      {
+        "date": "2026-10-26",
+        "totalIncome": "3500.00",
+        "totalExpense": "0.00",
+        "net": "3500.00",
+        "balance": "4500.00"
+      },
+      {
+        "date": "2026-10-27",
+        "totalIncome": "0.00",
+        "totalExpense": "1200.00",
+        "net": "-1200.00",
+        "balance": "3300.00"
+      },
+      {
+        "date": "2026-10-28",
+        "totalIncome": "0.00",
+        "totalExpense": "1000.00",
+        "net": "-1000.00",
+        "balance": "2300.00"
+      },
+      {
+        "date": "2026-10-29",
+        "totalIncome": "0.00",
+        "totalExpense": "700.00",
+        "net": "-700.00",
+        "balance": "1600.00"
+      },
+      {
+        "date": "2026-10-30",
+        "totalIncome": "0.00",
+        "totalExpense": "0.00",
+        "net": "0.00",
+        "balance": "1600.00"
+      }
+    ]
+  },
+  "visualizacion": {
+    "fromDate": "2026-11-01",
+    "toDate": "2026-11-30",
+    "cuentas": {
+      "Banco": {
+        "openingBalance": "1800.00",
+        "totalIncome": "57285.50",
+        "totalExpense": "42105.40",
+        "profit": "15180.10",
+        "closingBalance": "16980.10",
+        "isInRed": false,
+        "movimientos": 15
+      },
+      "Caja": {
+        "openingBalance": "-200.00",
+        "totalIncome": "26075.50",
+        "totalExpense": "3726.05",
+        "profit": "22349.45",
+        "closingBalance": "22149.45",
+        "isInRed": false,
+        "movimientos": 17
+      },
+      "Ahorro": {
+        "openingBalance": "0.00",
+        "totalIncome": "5089.45",
+        "totalExpense": "1500.00",
+        "profit": "3589.45",
+        "closingBalance": "3589.45",
+        "isInRed": false,
+        "movimientos": 4
+      },
+      "Tarjeta": {
+        "openingBalance": "0.00",
+        "totalIncome": "0.00",
+        "totalExpense": "20413.20",
+        "profit": "-20413.20",
+        "closingBalance": "-20413.20",
+        "isInRed": true,
+        "movimientos": 8
+      }
+    },
+    "general": {
+      "openingBalance": "1600.00",
+      "totalIncome": "88450.45",
+      "totalExpense": "67744.65",
+      "profit": "20705.80",
+      "closingBalance": "22305.80",
+      "isInRed": false,
+      "accountsInRed": 1
+    },
+    "puntos": [
+      {
+        "date": "2026-11-01",
+        "totalIncome": "0.00",
+        "totalExpense": "0.00",
+        "net": "0.00",
+        "balance": "1600.00"
+      },
+      {
+        "date": "2026-11-02",
+        "totalIncome": "14350.50",
+        "totalExpense": "8000.00",
+        "net": "6350.50",
+        "balance": "7950.50"
+      },
+      {
+        "date": "2026-11-03",
+        "totalIncome": "2340.00",
+        "totalExpense": "3420.75",
+        "net": "-1080.75",
+        "balance": "6869.75"
+      },
+      {
+        "date": "2026-11-04",
+        "totalIncome": "0.00",
+        "totalExpense": "1275.40",
+        "net": "-1275.40",
+        "balance": "5594.35"
+      },
+      {
+        "date": "2026-11-05",
+        "totalIncome": "980.00",
+        "totalExpense": "450.25",
+        "net": "529.75",
+        "balance": "6124.10"
+      },
+      {
+        "date": "2026-11-06",
+        "totalIncome": "6800.00",
+        "totalExpense": "1890.00",
+        "net": "4910.00",
+        "balance": "11034.10"
+      },
+      {
+        "date": "2026-11-07",
+        "totalIncome": "3150.00",
+        "totalExpense": "0.00",
+        "net": "3150.00",
+        "balance": "14184.10"
+      },
+      {
+        "date": "2026-11-08",
+        "totalIncome": "0.00",
+        "totalExpense": "0.00",
+        "net": "0.00",
+        "balance": "14184.10"
+      },
+      {
+        "date": "2026-11-09",
+        "totalIncome": "0.00",
+        "totalExpense": "10360.30",
+        "net": "-10360.30",
+        "balance": "3823.80"
+      },
+      {
+        "date": "2026-11-10",
+        "totalIncome": "1420.00",
+        "totalExpense": "0.00",
+        "net": "1420.00",
+        "balance": "5243.80"
+      },
+      {
+        "date": "2026-11-11",
+        "totalIncome": "4250.00",
+        "totalExpense": "615.80",
+        "net": "3634.20",
+        "balance": "8878.00"
+      },
+      {
+        "date": "2026-11-12",
+        "totalIncome": "0.00",
+        "totalExpense": "5230.00",
+        "net": "-5230.00",
+        "balance": "3648.00"
+      },
+      {
+        "date": "2026-11-13",
+        "totalIncome": "2780.00",
+        "totalExpense": "2150.00",
+        "net": "630.00",
+        "balance": "4278.00"
+      },
+      {
+        "date": "2026-11-14",
+        "totalIncome": "1960.00",
+        "totalExpense": "0.00",
+        "net": "1960.00",
+        "balance": "6238.00"
+      },
+      {
+        "date": "2026-11-15",
+        "totalIncome": "0.00",
+        "totalExpense": "0.00",
+        "net": "0.00",
+        "balance": "6238.00"
+      },
+      {
+        "date": "2026-11-16",
+        "totalIncome": "20000.00",
+        "totalExpense": "0.00",
+        "net": "20000.00",
+        "balance": "26238.00"
+      },
+      {
+        "date": "2026-11-17",
+        "totalIncome": "1230.00",
+        "totalExpense": "2675.90",
+        "net": "-1445.90",
+        "balance": "24792.10"
+      },
+      {
+        "date": "2026-11-18",
+        "totalIncome": "0.00",
+        "totalExpense": "3800.00",
+        "net": "-3800.00",
+        "balance": "20992.10"
+      },
+      {
+        "date": "2026-11-19",
+        "totalIncome": "2602.35",
+        "totalExpense": "0.00",
+        "net": "2602.35",
+        "balance": "23594.45"
+      },
+      {
+        "date": "2026-11-20",
+        "totalIncome": "7300.00",
+        "totalExpense": "1145.60",
+        "net": "6154.40",
+        "balance": "29748.85"
+      },
+      {
+        "date": "2026-11-21",
+        "totalIncome": "3890.00",
+        "totalExpense": "0.00",
+        "net": "3890.00",
+        "balance": "33638.85"
+      },
+      {
+        "date": "2026-11-22",
+        "totalIncome": "0.00",
+        "totalExpense": "0.00",
+        "net": "0.00",
+        "balance": "33638.85"
+      },
+      {
+        "date": "2026-11-23",
+        "totalIncome": "2200.00",
+        "totalExpense": "9600.00",
+        "net": "-7400.00",
+        "balance": "26238.85"
+      },
+      {
+        "date": "2026-11-24",
+        "totalIncome": "1675.00",
+        "totalExpense": "980.45",
+        "net": "694.55",
+        "balance": "26933.40"
+      },
+      {
+        "date": "2026-11-25",
+        "totalIncome": "0.00",
+        "totalExpense": "1500.00",
+        "net": "-1500.00",
+        "balance": "25433.40"
+      },
+      {
+        "date": "2026-11-26",
+        "totalIncome": "85.50",
+        "totalExpense": "540.00",
+        "net": "-454.50",
+        "balance": "24978.90"
+      },
+      {
+        "date": "2026-11-27",
+        "totalIncome": "9150.00",
+        "totalExpense": "4310.20",
+        "net": "4839.80",
+        "balance": "29818.70"
+      },
+      {
+        "date": "2026-11-28",
+        "totalIncome": "2240.00",
+        "totalExpense": "0.00",
+        "net": "2240.00",
+        "balance": "32058.70"
+      },
+      {
+        "date": "2026-11-29",
+        "totalIncome": "0.00",
+        "totalExpense": "0.00",
+        "net": "0.00",
+        "balance": "32058.70"
+      },
+      {
+        "date": "2026-11-30",
+        "totalIncome": "47.10",
+        "totalExpense": "9800.00",
+        "net": "-9752.90",
+        "balance": "22305.80"
+      }
+    ]
+  }
+}

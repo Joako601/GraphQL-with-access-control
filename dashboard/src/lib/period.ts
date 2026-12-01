@@ -3,8 +3,19 @@ export interface Period {
   toDate: string
 }
 
-// Demo period from the course data set (Banco / Caja / Ahorro).
-export const DEFAULT_PERIOD: Period = { fromDate: '2026-10-26', toDate: '2026-10-30' }
+// Unidad III, Actividad 4: período principal del conjunto de visualización (pruebas/unidad3_actividad4_datos.py).
+// Los datos de control (Banco / Caja / Ahorro del 26 al 30 de octubre) se consultan cambiando las fechas.
+export const DEFAULT_PERIOD: Period = { fromDate: '2026-11-01', toDate: '2026-11-30' }
+
+/**
+ * Período aplicado con «Actualizar». Vive una sola vez en AppShell y alimenta indicadores, tablas y gráficas.
+ * `version` cambia en cada clic aunque las fechas sean las mismas: así «Actualizar» vuelve a consultar el API
+ * (por ejemplo, después de registrar un movimiento nuevo).
+ */
+export interface PeriodQuery {
+  period: Period
+  version: number
+}
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
