@@ -1,15 +1,13 @@
 # Reporte técnico · Actividad 15 · Visualización gráfica de información financiera
 
-> **Borrador.** Completa los campos entre corchetes y exporta a PDF como `reporte_actividad_15_equipo.pdf` (4 a 6 páginas). Inserta las capturas indicadas desde `docs/Unidad3Actividad4/evidencias/`.
-
 ## 1. Portada
 
-| | |
+| Campo | Dato |
 |---|---|
 | Proyecto | Sistema General de Ingresos · GraphQL con control de acceso |
 | Unidad / actividad | Unidad III · Actividad 4 (Planeación: Actividad #15) |
-| Integrantes | [Nombre 1], [Nombre 2], [Nombre 3], [Nombre 4] |
-| Grupo | [Grupo] |
+| Integrantes | Joaquín Uriona, Mateo Martin, Fernando Castro Hernández, Ariff Medina |
+| Grupo | [por completar] |
 | Fecha | 1 de diciembre de 2026 |
 | Repositorio | https://github.com/Joako601/GraphQL-with-access-control |
 
@@ -48,7 +46,7 @@ Resumen de `datos_demo.md` (empresa ficticia «Empresa Demo Gráficas»):
 
 ### 4.1 Movimientos y saldo acumulado por cuenta
 
-*[Captura: `evidencias/noviembre-tarjeta.png` o `evidencias/g02-caja-26-30-oct.png`]*
+![Tarjeta, 1 al 30 de noviembre](evidencias/noviembre-tarjeta.png)
 
 1. **Pregunta:** ¿cómo se movió la cuenta durante el período, en qué días, si fue ingreso o egreso y si terminó en rojo?
 2. **Datos:** `accountFinancialSeries.points` (`totalIncome`, `totalExpense` y `balance`) y `accountBalance.closingBalance`/`isInRed` en la misma petición.
@@ -57,7 +55,7 @@ Resumen de `datos_demo.md` (empresa ficticia «Empresa Demo Gráficas»):
 
 ### 4.2 Comparación de balances por cuenta
 
-*[Captura: `evidencias/g06-comparacion-noviembre.png`]*
+![Comparación de saldos por cuenta, noviembre](evidencias/g06-comparacion-noviembre.png)
 
 1. **Pregunta:** ¿qué cuentas concentran los saldos positivos o negativos?
 2. **Datos:** `generalBalance.accounts` (`openingBalance`, `closingBalance` e `isInRed`), ordenadas por `accountId`.
@@ -66,7 +64,7 @@ Resumen de `datos_demo.md` (empresa ficticia «Empresa Demo Gráficas»):
 
 ### 4.3 Gráfica global de la empresa
 
-*[Captura: `evidencias/g05-empresa-noviembre.png`]*
+![Gráfica global de la empresa, noviembre](evidencias/g05-empresa-global.png)
 
 1. **Pregunta:** ¿cómo se comportó la empresa en conjunto?
 2. **Datos:** `companyFinancialSeries.points`, junto con los indicadores de `generalBalance`.
@@ -101,12 +99,12 @@ Automatización: `pruebas/test_unidad3_actividad4_series.py` (G01, G02, G03, G04
 
 ## 6. Trabajo del equipo
 
-| Integrante | Aportación verificable |
+| Integrante | Aportación verificable en esta actividad |
 |---|---|
-| [Nombre 1] | [p. ej. query y servicio de series, pruebas unitarias] |
-| [Nombre 2] | [p. ej. gráficas en el dashboard] |
-| [Nombre 3] | [p. ej. datos de demostración y `datos_demo.md`] |
-| [Nombre 4] | [p. ej. evidencias G01–G10, reporte e integración] |
+| Joaquín Uriona | Commits de la rama `unidad3/actividad4-graficas`: query y servicio de series, gráficas del dashboard, datos de demostración, pruebas G01–G10 y documentación |
+| Mateo Martin | [por completar] |
+| Fernando Castro Hernández | [por completar] |
+| Ariff Medina | [por completar] |
 
 ## 7. Conclusión
 

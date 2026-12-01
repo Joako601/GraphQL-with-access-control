@@ -103,7 +103,7 @@ python pruebas/evidencias_unidad3_actividad4.py
 | [`datos_demo.md`](datos_demo.md) | Conjunto de control y de visualización, esperados y comandos |
 | [`resultados_esperados.json`](resultados_esperados.json) | Esperados generados por el script de datos |
 | [`evidencias.md`](evidencias.md) y [`evidencias/`](evidencias) | G01 a G10 con capturas y `resultados.json` |
-| [`reporte_actividad_15.md`](reporte_actividad_15.md) | Borrador del reporte técnico; se exporta como `reporte_actividad_15_equipo.pdf` |
+| [`reporte_actividad_15_equipo.pdf`](reporte_actividad_15_equipo.pdf) | Reporte técnico (5 páginas). Fuente: [`reporte_actividad_15.md`](reporte_actividad_15.md); se regenera con `python docs/Unidad3Actividad4/generar_reporte.py` |
 | [`guion_exposicion.md`](guion_exposicion.md) | Guion de 8 minutos para el miércoles |
 
 [Repositorio](https://github.com/Joako601/GraphQL-with-access-control)
