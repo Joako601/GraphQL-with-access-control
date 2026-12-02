@@ -2,6 +2,8 @@
 
 Base de laboratorio nueva, conjunto de [`datos_demo.md`](datos_demo.md) cargado con `python pruebas/unidad3_actividad4_datos.py`.
 
+Versión en PDF: [`Evidencias Unidad III Actividad 4 - Graficas.pdf`](<Evidencias Unidad III Actividad 4 - Graficas.pdf>). Las capturas corresponden a la interfaz FinMetrics actual.
+
 Cómo se generaron:
 
 - **API:** `python pruebas/unidad3_actividad4_evidencias.py` ejecuta G01 a G10 por GraphQL y guarda [`evidencias/resultados.json`](evidencias/resultados.json) (sin tokens). Resultado: **10/10 casos OK**.
@@ -25,6 +27,7 @@ Cómo se generaron:
 
 - Noviembre por cuenta: [Banco](evidencias/noviembre-banco.png), [Caja](evidencias/noviembre-caja.png), [Ahorro](evidencias/noviembre-ahorro.png) (sin movimientos del 1 al 15), [Tarjeta](evidencias/noviembre-tarjeta.png) (termina en rojo).
 - [Vista «Por cuenta» completa](evidencias/vista-por-cuenta-completa.png) con el selector, la gráfica combinada y la comparación.
+- [Vista Empresa en teléfono](evidencias/empresa-movil-saldo.png) y [gráfica global de noviembre](evidencias/empresa-global-noviembre.png).
 - [Tooltip de la gráfica global](evidencias/tooltip-empresa.png): ingresos, egresos, neto y saldo del día con dos decimales y MXN.
 
 ## Movimiento inactivo

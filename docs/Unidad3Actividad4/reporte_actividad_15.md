@@ -64,7 +64,7 @@ Resumen de `datos_demo.md` (empresa ficticia «Empresa Demo Gráficas»):
 
 ### 4.3 Gráfica global de la empresa
 
-![Gráfica global de la empresa, noviembre](evidencias/g05-empresa-global.png)
+![Gráfica global de la empresa, noviembre](evidencias/empresa-global-noviembre.png)
 
 1. **Pregunta:** ¿cómo se comportó la empresa en conjunto?
 2. **Datos:** `companyFinancialSeries.points`, junto con los indicadores de `generalBalance`.

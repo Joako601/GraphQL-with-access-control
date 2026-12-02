@@ -117,6 +117,7 @@ def main():
         company_chart.get_by_role("button", name="Todo").click()
         expect(company_chart.get_by_role("group", name="Ingresos, egresos y saldo acumulado por día", exact=False)).to_be_visible()
         capture(page, "g05-empresa-noviembre")
+        capture(page, "empresa-global-noviembre", company_chart)
 
         go(page, "cuenta")
         wait_charts(page)
