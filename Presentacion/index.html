@@ -3,270 +3,382 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Una tabla te dice cuánto · Actividad 15</title>
+<title>Sistema General de Ingresos · FinMetrics · Actividad 15</title>
 <!-- Chart.js local (funciona sin internet); si falta el archivo, se usa el CDN -->
 <script src="assets/chart.umd.min.js"></script>
 <script>window.Chart || document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>')</script>
 <style>
-/* Paleta: papel, tinta y tres colores de datos (validados para daltonismo sobre el papel). */
+/* ===== Tipografías (locales, licencia OFL) =====
+   Montserrat: la de FinMetrics, para títulos y cifras.
+   IBM Plex Sans: texto, etiquetas y ejes (lectura cómoda a distancia).
+   IBM Plex Mono: código y respuestas del API. */
+@font-face{font-family:"Montserrat Variable";font-display:block;font-weight:100 900;
+  src:url(assets/fonts/montserrat-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat Variable";font-display:block;font-weight:100 900;
+  src:url(assets/fonts/montserrat-latin-ext-wght-normal.woff2) format("woff2-variations");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"IBM Plex Sans Variable";font-display:block;font-weight:100 700;
+  src:url(assets/fonts/ibm-plex-sans-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Variable";font-display:block;font-weight:100 700;
+  src:url(assets/fonts/ibm-plex-sans-latin-ext-wght-normal.woff2) format("woff2-variations");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"IBM Plex Mono";font-display:block;font-weight:400;src:url(assets/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-display:block;font-weight:600;src:url(assets/fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2")}
+
+/* ===== Tokens de FinMetrics (dashboard/src/index.css y components/charts/chartTheme.ts) ===== */
 :root{
-  --paper:#F6F4EF;
-  --ink:#191919;
-  --ink-2:#4F4B44;
-  --ink-3:#6F6A62;
-  --rule:#E3DED3;
-  --rule-2:#CFC9BD;
-  --code-bg:#ECE8E0;
-  --green:#008A17;
-  --red:#EC4647;
-  --blue:#257DE0;
-  --font:"Segoe UI Variable Display","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
-  --mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+  --bg:#11171b; --card:#151d22; --popover:#1a242b; --sidebar:#0e1317;
+  --accent:#23343d; --accent-fg:#b0e7ff; --primary:#8bdaff; --primary-fg:#10252f;
+  --fg:#f3f5f6; --text:#e4e4e7; --muted:#a6b4bf; --muted-2:#7d8a94;
+  --border:rgba(255,255,255,.09); --border-2:rgba(255,255,255,.15);
+  --income:#34d399; --expense:#fb7185; --balance:#60a5fa; --negative:#f87171; --opening:#a1a1aa;
+  --co-income:#5add85; --co-expense:#ff8ca1; --co-balance:#77d3ff;
+  --success:#45d18e;
+  --display:"Montserrat Variable",Montserrat,"Segoe UI",sans-serif;
+  --body:"IBM Plex Sans Variable","IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","Cascadia Mono",Consolas,monospace;
+  /* Movimiento: la curva de la app (cubic-bezier(.23,1,.32,1)), un solo patrón en toda la presentación */
+  --ease:cubic-bezier(.23,1,.32,1);
+  --t-slide:440ms; --t-frag:300ms;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
-body{background:#E6E2DA;color:var(--ink);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{background:#0a0e11;color:var(--fg);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased;font-feature-settings:"kern"}
 
-/* Lienzo 16:9; todo se mide en cqw para escalar como una diapositiva */
-.deck{position:absolute;inset:0;margin:auto;width:100vw;height:100vh;max-width:calc(100vh * 16 / 9);max-height:calc(100vw * 9 / 16);overflow:hidden;container-type:size;background:var(--paper)}
-.slide{position:absolute;inset:0;padding:4.4cqw 6cqw 6.2cqw;display:flex;flex-direction:column;gap:2.2cqw;opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s}
-.slide.active{opacity:1;visibility:visible}
+.deck{position:absolute;inset:0;margin:auto;width:100vw;height:100vh;max-width:calc(100vh * 16 / 9);max-height:calc(100vw * 9 / 16);overflow:hidden;container-type:size;background:var(--bg)}
+
+/* Transición entre diapositivas: se desliza en la dirección en que se avanza */
+.slide{position:absolute;inset:0;padding:4.2cqw 5.6cqw 6.4cqw;display:flex;flex-direction:column;gap:2.2cqw;
+  opacity:0;visibility:hidden;
+  transition:opacity var(--t-slide) var(--ease),transform var(--t-slide) var(--ease),visibility 0s linear var(--t-slide)}
+.slide.active{opacity:1;visibility:visible;transition:opacity var(--t-slide) var(--ease),transform var(--t-slide) var(--ease),visibility 0s}
 .slide aside.notes{display:none}
-
-/* Tipografía: una familia, tres tamaños */
-.over{font-size:1.15cqw;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
-.h{font-size:3.4cqw;font-weight:650;line-height:1.12;letter-spacing:-.018em;max-width:68cqw;text-wrap:balance}
-.cap{font-size:1.55cqw;color:var(--ink-2);line-height:1.35}
-.hero{font-size:10cqw;font-weight:650;letter-spacing:-.035em;line-height:.95;white-space:nowrap}
-.mono{font-family:var(--mono)}
 .fill{flex:1;min-height:0}
 
-/* Revelado progresivo: lo único que se anima */
-.fragment{opacity:0;transition:opacity .25s ease}
-.fragment.visible{opacity:1}
+/* Revelado progresivo */
+.fragment{opacity:0;transform:translateY(.9cqw);transition:opacity var(--t-frag) var(--ease),transform var(--t-frag) var(--ease)}
+.fragment.visible{opacity:1;transform:none}
 
-/* Pie: dónde vamos */
-.foot{position:absolute;left:6cqw;right:6cqw;bottom:2.3cqw;display:flex;justify-content:space-between;align-items:center;font-size:1.05cqw;color:var(--ink-3)}
-.foot .secs{display:flex;gap:2.6cqw}
-.foot .secs span{padding-top:.5cqw;border-top:2px solid transparent}
-.foot .secs span.on{color:var(--ink);font-weight:600;border-top-color:var(--ink)}
-.foot .n{font-variant-numeric:tabular-nums}
+/* ===== Texto ===== */
+.h{font-family:var(--display);font-size:3cqw;font-weight:700;line-height:1.16;letter-spacing:-.022em;max-width:64cqw;text-wrap:balance}
+.cap{font-size:1.45cqw;color:var(--muted);line-height:1.45;max-width:62cqw}
+.cap b{color:var(--fg);font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.svg-i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* Gráficas */
-.chartwrap{display:flex;flex-direction:column;gap:1cqw;min-height:0;min-width:0}
+/* ===== Piezas de la app (solo donde hay una agrupación real) ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:.9cqw;padding:1.5cqw 1.8cqw;display:flex;flex-direction:column;gap:1cqw;min-height:0;min-width:0}
+.card-title{font-family:var(--display);font-size:1.5cqw;font-weight:600;letter-spacing:-.01em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:1.5cqw}
+.legend{display:flex;gap:1.9cqw;font-size:1.15cqw;color:var(--text);align-items:center;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:.6cqw}
+.sw{display:inline-block;width:1.05cqw;height:1.05cqw;border-radius:2px;flex:none}
+.sw.hatch{background:repeating-linear-gradient(135deg,var(--c) 0 .18cqw,transparent .18cqw .45cqw);box-shadow:inset 0 0 0 1px var(--c)}
+.sw.line{width:2cqw;height:.25cqw;border-radius:2px;position:relative}
+.sw.line::after{content:"";position:absolute;left:50%;top:50%;width:.6cqw;height:.6cqw;border-radius:50%;background:inherit;transform:translate(-50%,-50%)}
 .chartbox{position:relative;flex:1;min-height:0}
-.legend{display:flex;gap:2.2cqw;font-size:1.25cqw;color:var(--ink-2);align-items:center}
-.legend i{display:inline-block;width:1.05cqw;height:1.05cqw;border-radius:2px;margin-right:.6cqw;vertical-align:-.12cqw}
-.legend i.line{width:1.9cqw;height:.22cqw;vertical-align:.3cqw}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.overlay span{font-size:2.2cqw;font-weight:650;background:var(--paper);padding:.6cqw 1.4cqw}
+.chartbox img.snap{position:absolute;inset:0;width:100%;height:100%}
+.verify{display:flex;align-items:center;gap:.6cqw;font-size:1.15cqw;color:var(--muted);flex-wrap:wrap}
+.verify .svg-i{color:var(--success);font-size:1.3cqw}
+.verify b{color:var(--fg);font-weight:600}
+.verify .ok{color:var(--success);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:.5cqw;font-size:1.05cqw;font-weight:600;padding:.3cqw .9cqw;border-radius:999px;white-space:nowrap}
+.pill.bad{background:rgba(248,113,113,.14);color:#fca5a5}
+.pill.good{background:rgba(69,209,142,.14);color:#86efac}
+.pill.in{background:rgba(52,211,153,.13);color:#86efac}
+.pill.out{background:rgba(251,113,133,.13);color:#fda4af}
+.alert{display:flex;gap:1cqw;align-items:flex-start;border:1px solid var(--border-2);border-radius:.6cqw;padding:1.1cqw 1.4cqw}
+.alert .svg-i{font-size:1.6cqw;color:var(--muted);margin-top:.1cqw}
+.alert b{display:block;font-size:1.35cqw;font-weight:600;margin-bottom:.2cqw}
+.alert span{font-size:1.2cqw;color:var(--muted)}
 
-/* 1 · Portada */
-.title-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.6cqw}
-.title{font-size:6.4cqw;font-weight:650;line-height:1.04;letter-spacing:-.032em}
-.title .dim{color:var(--ink-3)}
-.byline{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--rule-2);padding-top:1.6cqw;font-size:1.5cqw;color:var(--ink-2)}
-.byline b{color:var(--ink);font-weight:650}
+/* Pie global: marca, secciones con indicador que se desliza, caso y número */
+.foot{position:absolute;left:5.6cqw;right:5.6cqw;bottom:2.1cqw;display:flex;justify-content:space-between;align-items:center;font-size:1.05cqw;color:var(--muted-2);z-index:5;transition:opacity var(--t-slide) var(--ease)}
+.foot.off{opacity:0}
+.foot .secs{display:flex;align-items:center;gap:2.6cqw;position:relative;padding-top:.55cqw}
+.foot .secs span.on{color:var(--accent-fg);font-weight:600}
+.foot .secs span{transition:color var(--t-slide) var(--ease)}
+.foot .ind{position:absolute;left:0;top:0;height:2px;width:100px;background:var(--primary);transform-origin:left center;transition:transform var(--t-slide) var(--ease)}
+.foot .mark{height:1.8cqw;width:auto;margin-right:.2cqw}
+.foot .n{font-variant-numeric:tabular-nums;font-family:var(--body)}
 
-/* 2 · Gancho */
-.hook{display:grid;grid-template-columns:38cqw 1fr;gap:3cqw}
-.hook .left{display:flex;flex-direction:column;justify-content:center;gap:1.2cqw;min-width:0}
-.hook .hero{font-size:7.4cqw}
+/* ===== 1 · Portada: panel de marca del login de FinMetrics ===== */
+.slide.brand{background:radial-gradient(ellipse at 72% 32%,#1a3e49 0%,transparent 66%),#101e25}
+.logo{display:block}
+.title-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.2cqw}
+.title{font-family:var(--display);font-size:5.4cqw;font-weight:700;line-height:1.05;letter-spacing:-.035em}
+.tagline{font-size:2cqw;color:var(--muted);line-height:1.35;max-width:58cqw}
+.tagline b{color:var(--fg);font-weight:500}
+.byline{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid var(--border-2);padding-top:1.5cqw;font-size:1.35cqw;color:var(--muted)}
+.byline b{color:var(--fg);font-weight:600}
 
-/* 3 · Arquitectura */
-.arch{display:grid;grid-template-columns:1fr 6cqw 1fr 6cqw 1fr;align-items:start;align-content:center;padding-bottom:4cqw}
-.node{border-top:2px solid var(--ink);padding-top:1.6cqw;display:flex;flex-direction:column;gap:.9cqw}
-.node .tech{font-size:1.2cqw;color:var(--ink-3);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-.node .role{font-size:4cqw;font-weight:650;letter-spacing:-.025em;line-height:1}
-.node p{font-size:1.75cqw;color:var(--ink-2);line-height:1.35}
-.arrow{display:flex;justify-content:center;padding-top:5.4cqw;color:var(--ink-3)}
-.arrow svg{width:3.4cqw;height:3.4cqw;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* ===== 2 · Movimientos → balance ===== */
+.mov{display:flex;flex-direction:column;gap:2.4cqw;justify-content:center}
+.tabla{padding:.4cqw 0}
+.tabla .tr{display:grid;grid-template-columns:9cqw 11cqw 9cqw 1fr 10cqw;gap:1cqw;align-items:center;padding:1cqw 1.8cqw;font-size:1.4cqw}
+.tabla .tr + .tr{border-top:1px solid var(--border)}
+.tabla .th{font-size:1.05cqw;color:var(--muted);font-weight:500;padding-top:.8cqw;padding-bottom:.8cqw}
+.tabla .r{text-align:right}
+.tabla .amt{font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.ecuacion{display:flex;align-items:flex-end;gap:1.8cqw;flex-wrap:nowrap}
+.ecuacion .t{display:flex;flex-direction:column;gap:.4cqw}
+.ecuacion .t span{font-size:1.15cqw;color:var(--muted)}
+.ecuacion .t b{font-family:var(--display);font-size:3.2cqw;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ecuacion .op{font-family:var(--display);font-size:2.6cqw;color:var(--muted-2);padding-bottom:.3cqw}
+.ecuacion .res b{font-size:4.2cqw;font-weight:700;color:var(--fg)}
+.ecuacion .res span{color:var(--accent-fg)}
 
-/* 4 · Lo nuevo */
-.mods{display:flex;flex-direction:column;justify-content:center}
-.track{display:flex;align-items:flex-end;gap:3cqw;border-bottom:1px solid var(--rule-2);padding-bottom:1.8cqw}
-.track span{font-size:1.9cqw;color:var(--ink-3);line-height:1.1}
-.track .new{font-size:5.2cqw;color:var(--ink);font-weight:650;letter-spacing:-.03em;line-height:.95;margin-left:auto;padding-left:3cqw;border-left:3px solid var(--blue)}
+/* ===== 3 · Arquitectura ===== */
+.capas{display:grid;grid-template-columns:1fr 4cqw 1.45fr 4cqw 1fr;align-items:center;align-content:center;padding-bottom:3cqw}
+.capa{display:flex;flex-direction:column;gap:.8cqw}
+.capa.flat{border-top:2px solid var(--border-2);padding-top:1.4cqw}
+.capa .tech{font-size:1.15cqw;color:var(--muted)}
+.capa b{font-family:var(--display);font-size:2.7cqw;font-weight:700;letter-spacing:-.025em;line-height:1.05}
+.capa p{font-size:1.45cqw;color:var(--muted);line-height:1.45}
+.capa.api{padding:2cqw 2.2cqw;border-color:rgba(139,218,255,.35)}
+.pasos{list-style:none;counter-reset:p;display:flex;flex-direction:column;gap:.7cqw;margin-top:.4cqw}
+.pasos li{counter-increment:p;display:flex;gap:.9cqw;align-items:baseline;font-size:1.5cqw;color:var(--text)}
+.pasos li::before{content:counter(p);font-family:var(--mono);font-size:1.1cqw;color:var(--primary);min-width:1.2cqw}
+.flecha{display:flex;justify-content:center;color:var(--muted-2);font-size:2.4cqw;font-family:var(--display)}
 
-/* 5 · Demo */
-.demo{display:flex;flex-direction:column;justify-content:center;gap:4.4cqw}
-.demo .big{font-size:9cqw;font-weight:650;letter-spacing:-.04em;line-height:.95}
-.agenda{display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw}
-.agenda div{border-top:2px solid var(--ink);padding-top:1.2cqw;display:flex;flex-direction:column;gap:.4cqw}
-.agenda b{font-size:2.4cqw;font-weight:650;letter-spacing:-.015em}
-.agenda span{font-size:1.5cqw;color:var(--ink-2)}
+/* ===== 4 · Tabla contra gráfica ===== */
+.hook{display:grid;grid-template-columns:34cqw 1fr;gap:3cqw}
+.hook .left{display:flex;flex-direction:column;justify-content:center;gap:1cqw}
+.kpi-lab{display:flex;align-items:center;gap:.7cqw;font-size:1.2cqw;color:var(--muted);font-weight:500}
+.kpi-lab .svg-i{color:var(--primary);font-size:1.3cqw}
+.hero{font-family:var(--display);font-size:6cqw;font-weight:700;letter-spacing:-.035em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sub{font-size:1.2cqw;color:var(--muted)}
+.sub b{color:var(--fg);font-weight:600}
 
-/* Respaldo: antes → después, fórmula, respuestas del API */
-.delta{display:flex;flex-direction:column;justify-content:center;gap:2cqw}
-.delta .row{display:flex;align-items:baseline;gap:3cqw}
-.delta .from{font-size:7.4cqw;font-weight:600;letter-spacing:-.03em;color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:.25cqw}
-.delta .to{font-size:7.4cqw;font-weight:650;letter-spacing:-.03em}
-.delta .arr{font-size:4cqw;color:var(--ink-3)}
-.eq{font-family:var(--mono);font-size:3.3cqw;line-height:1.55;white-space:pre}
-.eq .sw{display:inline-block;width:1.5cqw;height:1.5cqw;border-radius:3px;vertical-align:.05cqw;margin-right:1cqw}
-.sum{font-family:var(--mono);font-size:1.8cqw;color:var(--ink-2)}
-.sum b{color:var(--ink);font-weight:600}
-.sec{display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw;align-items:start;align-content:center;padding-bottom:3cqw}
-.sec > div{border-top:2px solid var(--ink);padding-top:1.6cqw;display:flex;flex-direction:column;gap:1.4cqw}
-.sec .who{font-size:1.25cqw;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
-.sec h3{font-size:3.2cqw;font-weight:650;letter-spacing:-.025em;line-height:1.05}
-.sec .resp{font-family:var(--mono);font-size:1.6cqw;background:var(--code-bg);padding:1.3cqw 1.5cqw;border-radius:4px;line-height:1.45}
+/* ===== 5 · Demo: línea de tiempo real ===== */
+.demo{display:flex;flex-direction:column;justify-content:center;gap:4cqw}
+.demo .big{font-family:var(--display);font-size:8cqw;font-weight:700;letter-spacing:-.045em;line-height:1}
+.tl{display:flex;gap:.5cqw}
+.tl > div{display:flex;flex-direction:column;gap:.5cqw;border-top:.35cqw solid rgba(139,218,255,.5);padding-top:1.1cqw;min-width:0}
+.tl .t{font-family:var(--mono);font-size:1.05cqw;color:var(--muted-2)}
+.tl b{font-family:var(--display);font-size:2cqw;font-weight:700}
+.tl span.what{font-size:1.3cqw;color:var(--muted)}
 
-/* 6 · Validación */
-.val{display:grid;grid-template-columns:auto 1fr;gap:6cqw;align-items:center}
-.val .hero{font-size:15cqw}
-.grid10{display:grid;grid-template-columns:repeat(5,1fr);gap:2.2cqw 1.6cqw}
-.grid10 div{border-top:3px solid var(--green);padding-top:.8cqw;font-size:1.3cqw;color:var(--ink-2);line-height:1.25}
-.grid10 b{display:block;font-family:var(--mono);font-size:1.6cqw;color:var(--ink);font-weight:600}
-.grid10 b::after{content:" ✓";color:var(--green);font-family:var(--font)}
+/* ===== Respaldo ===== */
+.appbar{gap:1.6cqw;padding:2cqw 2.2cqw;align-self:stretch}
+.ab-title{font-family:var(--display);font-size:2.4cqw;font-weight:700;letter-spacing:-.02em;display:block}
+.ab-sub{font-size:1.2cqw;color:var(--muted);display:flex;align-items:center;gap:.8cqw;margin-top:.4cqw}
+.tag{font-size:.9cqw;font-weight:600;padding:.1cqw .5cqw;border-radius:.3cqw;background:var(--accent);color:var(--accent-fg)}
+.ab-ctrl{display:flex;gap:.8cqw}
+.ctl{display:inline-flex;align-items:center;gap:.7cqw;font-size:1.3cqw;padding:.75cqw 1.1cqw;border-radius:.45cqw;border:1px solid var(--border-2);background:var(--bg)}
+.ctl.on{border-color:rgba(139,218,255,.6);box-shadow:0 0 0 .25cqw rgba(139,218,255,.12)}
+.ab-uses{display:flex;gap:1cqw;align-items:center;font-size:1.2cqw;color:var(--muted)}
+.ab-uses .pill{background:var(--accent);color:var(--accent-fg)}
+.formula{font-family:var(--mono);font-size:2.7cqw;line-height:1.65;white-space:pre;color:var(--text)}
+.formula .sq{display:inline-block;width:1.3cqw;height:1.3cqw;border-radius:2px;margin-right:.8cqw;vertical-align:.05cqw}
+.code{background:var(--popover);border:1px solid var(--border);border-radius:.6cqw;padding:2.2cqw 2.6cqw;align-self:flex-start}
+.delta{display:flex;flex-direction:column;justify-content:center;gap:1.8cqw}
+.delta .lane{display:flex;align-items:baseline;gap:2.4cqw}
+.delta .from{font-family:var(--display);font-size:5.4cqw;font-weight:600;letter-spacing:-.03em;color:var(--muted-2);text-decoration:line-through;text-decoration-thickness:.2cqw}
+.delta .to{font-family:var(--display);font-size:5.4cqw;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.delta .arr{font-size:3cqw;color:var(--muted-2)}
+.log{display:flex;flex-direction:column;justify-content:center}
+.lrow{display:grid;grid-template-columns:1fr 1.25fr;gap:3cqw;align-items:center;padding:1.7cqw 0;border-top:1px solid var(--border)}
+.lrow:last-child{border-bottom:1px solid var(--border)}
+.lrow .q{display:flex;flex-direction:column;gap:.4cqw}
+.lrow .q span{font-family:var(--mono);font-size:1.05cqw;color:var(--muted-2)}
+.lrow .q b{font-size:1.75cqw;font-weight:600;line-height:1.3}
+.resp{font-family:var(--mono);font-size:1.35cqw;line-height:1.5;color:var(--text);background:var(--popover);border:1px solid var(--border);border-left:3px solid var(--negative);border-radius:.4cqw;padding:1cqw 1.3cqw}
 
-/* 7 · Lo más difícil */
-.flow{display:grid;grid-template-columns:1fr 4cqw 1.15fr 4cqw 1.35fr;align-items:center;align-content:center;padding-bottom:3cqw}
-.flow .stack{display:flex;flex-direction:column;gap:3cqw}
-.fnode{border-top:2px solid var(--ink);padding-top:1.1cqw}
-.fnode b{display:block;font-size:2.6cqw;font-weight:650;letter-spacing:-.02em}
-.fnode span{font-size:1.55cqw;color:var(--ink-2);line-height:1.35}
-.fnode.q{border-top-color:var(--blue)}
-.fnode.ok{border-top-color:var(--green)}
-.fnode.no{border-top-color:var(--red)}
-.flow .arrow{padding-top:0}
+/* ===== 6 · Validación ===== */
+.val{display:grid;grid-template-columns:auto 1fr;gap:5.5cqw;align-items:center}
+.val .hero{font-size:13cqw;letter-spacing:-.05em}
+.val-r{display:flex;flex-direction:column;gap:2cqw}
+.sets{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+.sets div{border-top:2px solid var(--border-2);padding-top:1cqw;display:flex;flex-direction:column;gap:.4cqw}
+.sets b{font-family:var(--display);font-size:1.6cqw;font-weight:600}
+.sets span{font-size:1.25cqw;color:var(--muted)}
+.casos{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:.55cqw 2cqw;font-size:1.25cqw;color:var(--muted)}
+.casos div{display:flex;align-items:center;gap:.6cqw}
+.casos .svg-i{color:var(--success)}
+.casos b{font-family:var(--mono);color:var(--fg);font-weight:600;font-size:1.15cqw}
 
-/* 8 · Cierre */
+/* ===== 7 · Lo más difícil ===== */
+.flow{display:grid;grid-template-columns:1fr 4cqw 1.2fr 4cqw 1.35fr;align-items:center;align-content:center;padding-bottom:2cqw}
+.flow .stack{display:flex;flex-direction:column;gap:2.4cqw}
+.fn{border-left:2px solid var(--border-2);padding:.4cqw 0 .4cqw 1.3cqw;display:flex;flex-direction:column;gap:.3cqw}
+.fn b{font-family:var(--display);font-size:2cqw;font-weight:700;letter-spacing:-.015em}
+.fn span{font-size:1.3cqw;color:var(--muted)}
+.fn.ok{border-left-color:var(--success)}
+.fn.no{border-left-color:var(--negative)}
+.flow .q{border-color:rgba(139,218,255,.45);padding:1.6cqw 1.8cqw}
+.flow .q b{font-family:var(--display);font-size:2.2cqw;font-weight:700}
+.flow .q span{font-size:1.3cqw;color:var(--muted)}
+
+/* ===== 8 · Cierre ===== */
 .close-head{display:flex;justify-content:space-between;align-items:flex-end;gap:3cqw}
-.close-head .title{font-size:4.6cqw}
-.close-head .q{font-size:2.2cqw;font-weight:650;white-space:nowrap;padding-bottom:.4cqw}
+.close-head .title{font-size:3.1cqw}
+.close-head .q{font-family:var(--display);font-size:1.9cqw;font-weight:700;white-space:nowrap;color:var(--accent-fg);padding-bottom:.3cqw}
+.title .dim{color:var(--muted)}
 
-/* Navegación, notas y ayuda (solo para quien presenta) */
-.nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;z-index:1000;font:12px var(--font);color:#4F4B44;transition:opacity .4s}
+/* ===== Navegación, notas y ayuda (solo para quien presenta) ===== */
+.nav{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;z-index:1000;font:12px var(--body);color:#a6b4bf;transition:opacity .3s var(--ease)}
 body.idle:not(.show-notes) .nav{opacity:0;pointer-events:none}
-.nav button{background:#fff;border:1px solid #CFC9BD;color:#191919;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px}
-.nav button:hover{background:#ECE8E0}
-.nav button:focus-visible{outline:2px solid #257DE0;outline-offset:2px}
-.notes-panel{position:fixed;left:50%;transform:translateX(-50%);bottom:52px;width:min(1100px,94vw);max-height:44vh;overflow:auto;background:#191919;color:#F1EEE8;border-radius:10px;padding:14px 20px 18px;font:16px/1.5 var(--font);z-index:1001;display:none;box-shadow:0 18px 50px rgba(0,0,0,.35)}
-body.show-notes .notes-panel{display:block}
-.notes-panel header{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:#B9B3A7;margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
-.notes-panel .timer{font-family:var(--mono);font-size:15px;color:#fff;text-transform:none;letter-spacing:0}
-.notes-panel .timer.late{color:#F5B14C}
-.notes-panel blockquote{border-left:3px solid #6AA8F0;padding:2px 0 2px 12px;margin:8px 0}
-.notes-panel .cue{color:#F5B14C;font-weight:600;margin:6px 0}
+.nav button{background:#1a242b;border:1px solid rgba(255,255,255,.14);color:#f3f5f6;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:14px;transition:background-color .15s var(--ease),transform .15s var(--ease)}
+.nav button:hover{background:#23343d}
+.nav button:active{transform:scale(.94)}
+.nav button:focus-visible{outline:2px solid #8bdaff;outline-offset:2px}
+.notes-panel{position:fixed;left:50%;bottom:52px;width:min(1100px,94vw);max-height:44vh;overflow:auto;background:#0e1317;color:#e4e4e7;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:14px 20px 18px;font:15px/1.6 var(--body);z-index:1001;box-shadow:0 18px 50px rgba(0,0,0,.5);
+  opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s linear .2s}
+body.show-notes .notes-panel{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility 0s}
+.notes-panel header{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:#a6b4bf;margin-bottom:8px;letter-spacing:.04em}
+.notes-panel .timer{font-family:var(--mono);font-size:14px;color:#fff}
+.notes-panel .timer.late{color:#fbbf24}
+.notes-panel blockquote{border-left:3px solid #8bdaff;padding:2px 0 2px 12px;margin:8px 0}
+.notes-panel .cue{color:#fbbf24;font-weight:600;margin:6px 0}
 .notes-panel ul{padding-left:20px;margin:6px 0}
-.notes-panel li{font-size:15px;margin:2px 0}
-.notes-panel code{font-family:var(--mono);font-size:14px;background:#2A2A2A;padding:1px 5px;border-radius:4px}
-.help{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.45);z-index:1002;font-family:var(--font)}
-body.show-help .help{display:grid}
-.help > div{background:#fff;color:#191919;border-radius:10px;padding:22px 28px;min-width:360px}
-.help h3{font-size:18px;margin-bottom:12px}
-.help td{padding:5px 16px 5px 0;font-size:15px}
-.help kbd{font-family:var(--mono);font-size:13px;padding:2px 7px;border-radius:5px;border:1px solid #CFC9BD;background:#F6F4EF}
+.notes-panel li{font-size:14px;margin:2px 0}
+.notes-panel code{font-family:var(--mono);font-size:13px;background:#1a242b;padding:1px 5px;border-radius:4px}
+.help{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.55);z-index:1002;font-family:var(--body);opacity:0;visibility:hidden;transition:opacity .2s var(--ease),visibility 0s linear .2s}
+body.show-help .help{opacity:1;visibility:visible;transition:opacity .2s var(--ease),visibility 0s}
+.help > div{background:#151d22;color:#f3f5f6;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:22px 28px;min-width:360px}
+.help h3{font-family:var(--display);font-size:18px;margin-bottom:12px}
+.help td{padding:5px 16px 5px 0;font-size:14px}
+.help kbd{font-family:var(--mono);font-size:12px;padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:#1a242b}
 
-@media (prefers-reduced-motion: reduce){.slide,.fragment{transition:none}}
+@media (prefers-reduced-motion: reduce){
+  .slide,.fragment,.foot .ind,.notes-panel,.help{transition-duration:.01ms !important}
+  .fragment{transform:none}
+}
 
 /* Respaldo en PDF: Ctrl+P → Guardar como PDF */
 @media print{
   @page{size:13.333in 7.5in;margin:0}
-  html,body{height:auto;overflow:visible;background:var(--paper)}
+  html,body{height:auto;overflow:visible;background:var(--bg)}
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .deck{position:static;width:13.333in;height:auto;max-width:none;max-height:none;container-type:inline-size;overflow:visible}
-  .slide{position:relative;inset:auto;height:7.5in;opacity:1;visibility:visible;break-after:page;transition:none}
-  .fragment{opacity:1}
-  .nav,.notes-panel,.help{display:none !important}
+  .slide{position:relative;inset:auto;height:7.5in;opacity:1;visibility:visible;transform:none !important;will-change:auto;break-after:page;transition:none}
+  .fragment{opacity:1;transform:none}
+  .deck > .foot,.nav,.notes-panel,.help{display:none !important}
+  .slide .foot-print{display:flex !important}
 }
+.foot-print{display:none}
 </style>
 </head>
 <body>
 
+<!-- Logo de FinMetrics (mismo recorte y filtro que dashboard/src/components/ui/BrandLogo.tsx) e íconos funcionales -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="fm-bg" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  3.4 3.4 3.4 0 -1.65"/>
+    </filter>
+  </defs>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-calendar-off" viewBox="0 0 24 24"><path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.8-1.2M21 15.5V6a2 2 0 0 0-2-2H9.5M3 10h7M21 10h-5.5M16 2v4M8 2v4M2 2l20 20"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
 <div class="deck" id="deck">
 
 <!-- ================= 1 · PORTADA ================= -->
-<section class="slide active" data-title="Portada">
+<section class="slide brand active" data-title="Portada">
+  <svg class="logo" viewBox="230 273 930 222" style="height:4.2cqw;width:auto;align-self:flex-start" role="img" aria-label="FinMetrics · Dashboard financiero"><image href="assets/finmetrics-brand.png" width="1376" height="768" filter="url(#fm-bg)"/></svg>
   <div class="title-wrap">
-    <p class="over">Desarrollo Backend · Unidad 3 · Actividad 15</p>
-    <h1 class="title"><span class="dim">Una tabla te dice cuánto.</span><br>Una gráfica te dice qué pasó.</h1>
+    <h1 class="title">Sistema General<br>de Ingresos</h1>
+    <p class="tagline">Una tabla dice cuánto dinero queda. <b>Una gráfica muestra cómo se llegó ahí.</b></p>
   </div>
   <div class="byline">
-    <span><b>FinMetrics</b> · gráficas financieras</span>
+    <span><b>Actividad 15</b> · Desarrollo Backend, Unidad 3</span>
     <span>Ariff · Fernando · Joaquín · Mateo</span>
   </div>
   <aside class="notes">
-    <p class="cue">Antes de entrar al salón</p>
+    <p class="cue">Lista previa</p>
     <ul>
-      <li>En la raíz del repo: <code>docker compose up -d</code> y <code>python pruebas/unidad3_actividad4_datos.py --restaurar</code> (deja los datos exactos de <code>datos_demo.md</code>).</li>
-      <li>En <code>dashboard/</code>: <code>npm run dev</code> (puerto 5173). Sesión iniciada con Valeria (Administradora).</li>
-      <li>GraphiQL abierto en otra pestaña (http://localhost:8004/graphql) para G10, y el usuario de Pedro (Consulta) a la mano para G07.</li>
-      <li>Zoom del navegador al 125 % para el proyector (la presentación escala sola).</li>
-      <li>Plan B: capturas de <code>docs/Unidad3Actividad4/evidencias/</code> y las diapositivas de respaldo (↓ desde «Demo en vivo»).</li>
-      <li>Ensayo con cronómetro: si un bloque se pasa, se recorta el texto, no la demo.</li>
+      <li>En la raíz del repo: <code>docker compose up -d</code> (PostgreSQL y API en el puerto 8004) y <code>python pruebas/unidad3_actividad4_datos.py --restaurar</code>.</li>
+      <li>En <code>dashboard/</code>: <code>npm run dev</code> (puerto 5173). Iniciar sesión con Valeria <b>justo antes</b> de exponer: el token dura 30 minutos.</li>
+      <li>GraphiQL abierto (http://localhost:8004/graphql) con el token de Valeria y la mutación del ingreso de 1,234.56 lista.</li>
+      <li>Credenciales de Pedro (Consulta) a la mano; DevTools listo en Session Storage → <code>dashboard.session</code>.</li>
+      <li>Zoom del navegador al 125 %. Ensayo con cronómetro (tecla N).</li>
+      <li>Al terminar: <code>python pruebas/unidad3_actividad4_datos.py --restaurar</code>.</li>
     </ul>
     <p class="cue">Cómo moverse</p>
-    <p>→ / clic / control remoto: siguiente (y revela lo que falta en la diapositiva) · ←: atrás · ↓ ↑: entrar y salir del respaldo de la demo · Espacio: recorre todo en orden · N: notas + cronómetro · F: pantalla completa · ?: ayuda.</p>
+    <p>→ o clic: siguiente (revela lo que falta). ←: atrás. ↓ ↑: entrar y salir del respaldo de la demo. Espacio: todo en orden. N: notas. F: pantalla completa. ?: ayuda.</p>
   </aside>
 </section>
 
-<!-- ================= 2 · GANCHO ================= -->
-<section class="slide" data-sec="1" data-who="Ariff" data-time="0:00 – 1:00" data-title="La pregunta">
-  <h2 class="h">¿Qué pasó con el dinero del 26 al 30 de octubre?</h2>
-  <div class="hook fill">
-    <div class="left">
-      <p class="hero" data-k="Empresa.final"></p>
-      <p class="cap">Lo que dice la tabla: el saldo final.</p>
+<!-- ================= 2 · MOVIMIENTOS → BALANCE ================= -->
+<section class="slide" data-sec="1" data-who="Ariff" data-time="0:00 – 1:00" data-title="Qué hace el sistema">
+  <h2 class="h">Cada cifra sale de los movimientos, en el momento en que se consulta.</h2>
+  <div class="mov fill">
+    <div class="card tabla" role="table" aria-label="Movimientos de Banco del 26 al 30 de octubre">
+      <div class="tr th" role="row"><span>Tipo</span><span>Fecha</span><span>Cuenta</span><span>Concepto</span><span class="r">Importe (MXN)</span></div>
+      <div class="tr" role="row"><span><span class="pill in">Ingreso</span></span><span>26 oct 2026</span><span>Banco</span><span>Cobro de servicios</span><span class="r amt">3,000.00</span></div>
+      <div class="tr" role="row"><span><span class="pill out">Egreso</span></span><span>27 oct 2026</span><span>Banco</span><span>Pago de renta</span><span class="r amt">1,200.00</span></div>
+      <div class="tr" role="row"><span><span class="pill out">Egreso</span></span><span>28 oct 2026</span><span>Banco</span><span>Compra de insumos</span><span class="r amt">1,000.00</span></div>
     </div>
-    <div class="chartwrap fragment">
-      <div class="chartbox"><canvas data-chart="hook" aria-label="Saldo de la empresa por día: sube a 4,500 el 26 de octubre y baja hasta 1,600 el 29"></canvas></div>
-      <p class="cap">Lo que dice la gráfica: subió a <span data-k="Empresa.max"></span> y cayó tres días seguidos.</p>
+    <div class="ecuacion fragment">
+      <div class="t"><span>Saldo inicial</span><b data-p="Banco.inicial"></b></div><span class="op">+</span>
+      <div class="t"><span>Entró</span><b data-p="Banco.totalIngresos"></b></div><span class="op">−</span>
+      <div class="t"><span>Salió</span><b data-p="Banco.totalEgresos"></b></div><span class="op">=</span>
+      <div class="t res"><span>Saldo final de Banco</span><b data-p="Banco.final" data-count="Banco.final" data-fmt="plain"></b></div>
     </div>
   </div>
   <aside class="notes">
-    <p class="cue">Ariff. Clic para mostrar la gráfica al decir «¿qué pasó?».</p>
-    <blockquote>“Imaginen que son dueños de una empresa y les doy esta tabla: entró tanto, salió tanto, quedan 1,600. Correcto… pero ¿qué <em>pasó</em> en esos días? ¿Cuándo se cayó el dinero? <i>(clic)</i> Una tabla te dice <b>cuánto</b>; una gráfica te dice <b>qué pasó</b>. Eso es lo que agregamos en este parcial.”</blockquote>
-    <p>Datos: entró 3,500.00, salió 2,900.00. Pico de 4,500.00 el 26; cae el 27, 28 y 29.</p>
+    <p class="cue">Ariff (0:00). Clic para mostrar la cuenta al decir «calculamos los balances».</p>
+    <blockquote>«Buenos días. Les presentamos el Sistema General de Ingresos, al que llamamos FinMetrics. Lo construimos durante los tres parciales para llevar las finanzas de una empresa.</blockquote>
+    <blockquote>Todo parte de los movimientos. Cada movimiento es un ingreso o un egreso, con importe, cuenta, concepto y fecha. Con ellos <i>(clic)</i> calculamos los balances: con cuánto empezó cada cuenta, cuánto entró, cuánto salió y con cuánto terminó.»</blockquote>
   </aside>
 </section>
 
 <!-- ================= 3 · ARQUITECTURA ================= -->
 <section class="slide" data-sec="1" data-who="Ariff" data-time="0:00 – 1:00" data-title="Arquitectura">
-  <h2 class="h">La gráfica no calcula nada: solo dibuja lo que el backend ya sumó.</h2>
-  <div class="arch fill">
-    <div class="node fragment">
-      <span class="tech">Dashboard · React</span>
-      <span class="role">Mesero</span>
-      <p>Toma el pedido y lo sirve. No cocina.</p>
+  <h2 class="h">El API hace todas las cuentas. El dashboard solo las muestra.</h2>
+  <div class="capas fill">
+    <div class="capa flat fragment">
+      <span class="tech">React</span>
+      <b>Dashboard</b>
+      <p>Pide los datos y los presenta. No calcula nada.</p>
     </div>
-    <div class="arrow fragment" data-with-next><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></div>
-    <div class="node fragment">
-      <span class="tech">API · FastAPI + GraphQL</span>
-      <span class="role">Cocina</span>
-      <p>Revisa quién eres y hace todas las cuentas.</p>
+    <div class="flecha fragment" data-with-next>→</div>
+    <div class="capa api card fragment">
+      <span class="tech">Python · FastAPI y Strawberry GraphQL</span>
+      <b>API GraphQL</b>
+      <ol class="pasos"><li>Valida el token</li><li>Revisa los permisos del rol</li><li>Calcula balances y series</li></ol>
     </div>
-    <div class="arrow fragment" data-with-next><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></div>
-    <div class="node fragment">
-      <span class="tech">PostgreSQL</span>
-      <span class="role">Despensa</span>
-      <p>La única fuente de verdad.</p>
+    <div class="flecha fragment" data-with-next>→</div>
+    <div class="capa flat fragment">
+      <span class="tech">PostgreSQL 16</span>
+      <b>Base de datos</b>
+      <p>Guarda los movimientos. No hay saldos guardados de antemano.</p>
     </div>
   </div>
   <aside class="notes">
-    <p class="cue">Ariff. Un clic por capa: mesero → cocina → despensa.</p>
-    <blockquote>“Funciona como un restaurante: el <b>dashboard</b> es el mesero, toma el pedido y lo sirve bonito, pero no cocina. El <b>backend</b> es la cocina: revisa quién eres, qué puedes ver y hace todas las cuentas. Y <b>PostgreSQL</b> es la despensa, la única fuente de verdad. La gráfica nunca inventa un número: solo dibuja lo que la cocina ya calculó.”</blockquote>
-    <p>⚠ El guion original decía MySQL; el proyecto usa PostgreSQL 16. Flujo real: Dashboard → GraphQL con token Bearer → Strawberry → permisos y balances → psycopg → PostgreSQL. Sin REST ni tablas nuevas.</p>
+    <p class="cue">Ariff. Un clic por capa.</p>
+    <blockquote>«El sistema tiene tres capas. <i>(clic)</i> El dashboard, hecho en React, solo presenta la información. <i>(clic)</i> El API GraphQL, en Python, autentica al usuario, revisa sus permisos y hace todas las cuentas. <i>(clic)</i> PostgreSQL guarda los movimientos y es la única fuente de verdad. No guardamos saldos calculados de antemano: cada cifra se calcula cuando alguien la consulta.»</blockquote>
+    <p>⚠ El guion recibido decía MySQL; el proyecto usa PostgreSQL 16 (<code>docker-compose.yml</code>).</p>
   </aside>
 </section>
 
-<!-- ================= 4 · LO NUEVO ================= -->
-<section class="slide" data-sec="1" data-who="Ariff" data-time="0:00 – 1:00" data-title="Lo nuevo">
-  <h2 class="h">Ya teníamos login, roles y balances. En este parcial sumamos las gráficas.</h2>
-  <div class="mods fill">
-    <div class="track">
-      <span>Login<br>con token</span>
-      <span>Roles y<br>permisos</span>
-      <span>Balances</span>
-      <span>Dashboard<br>financiero</span>
-      <span>Dashboard<br>administrativo</span>
-      <span class="new">Gráficas</span>
+<!-- ================= 4 · TABLA CONTRA GRÁFICA ================= -->
+<section class="slide" data-sec="1" data-who="Ariff" data-time="0:00 – 1:00" data-title="Tabla contra gráfica">
+  <h2 class="h">¿Qué pasó con el dinero del 26 al 30 de octubre?</h2>
+  <div class="hook fill">
+    <div class="left">
+      <span class="kpi-lab"><svg class="svg-i"><use href="#i-wallet"/></svg>Saldo final de la empresa</span>
+      <span class="hero" data-k="Empresa.final" data-count="Empresa.final"></span>
+      <span class="sub">Saldo inicial <b data-k="Empresa.inicial"></b></span>
+      <p class="cap" style="margin-top:1cqw">Esto es lo que dice una tabla.</p>
+    </div>
+    <div class="card fragment">
+      <div class="row"><span class="card-title">Flujo de caja</span><span class="legend"><span><i class="sw line" style="background:var(--co-balance)"></i>Saldo acumulado (MXN)</span></span></div>
+      <div class="chartbox"><canvas data-chart="hook" aria-label="Saldo de la empresa por día: sube a 4,500 el 26 de octubre y baja hasta 1,600 el 29"></canvas></div>
+      <p class="cap">Y esto es lo que pasó: subió a <b data-k="Empresa.max"></b> y bajó tres días seguidos.</p>
     </div>
   </div>
   <aside class="notes">
-    <blockquote>“Hoy el sistema tiene login con token, roles y permisos, balances, el dashboard financiero, el administrativo… y ahora la sección de <b>Gráficas</b>, por cuenta y de la empresa completa. Yo me encargué del diseño de las pantallas y de que cada gráfica responda una pregunta, no que solo se vea bonita. Fernando, enséñales.”</blockquote>
-    <p>Si preguntan: dos consultas nuevas, <code>accountFinancialSeries</code> y <code>companyFinancialSeries</code>.</p>
+    <p class="cue">Ariff. Clic para mostrar la gráfica.</p>
+    <blockquote>«En esta actividad agregamos las gráficas. Una tabla dice cuánto dinero queda al final <i>(clic)</i>; la gráfica muestra cómo se llegó ahí. Yo diseñé las vistas y definí qué pregunta responde cada gráfica. Fernando, adelante.»</blockquote>
   </aside>
 </section>
 
@@ -274,247 +386,271 @@ body.show-help .help{display:grid}
 <section class="slide" data-sec="2" data-who="Equipo" data-time="1:00 – 6:00" data-title="Demo en vivo">
   <div class="demo fill">
     <p class="big">Demo en vivo</p>
-    <div class="agenda">
-      <div><b>Por cuenta</b><span>Fernando</span></div>
-      <div><b>Empresa</b><span>Joaquín</span></div>
-      <div><b>Seguridad</b><span>Mateo</span></div>
+    <div class="tl" aria-label="Orden de la demostración">
+      <div style="flex:135"><span class="t">1:00</span><b>Fernando</b><span class="what">Sesión, período y gráficas por cuenta</span></div>
+      <div style="flex:105"><span class="t">3:15</span><b>Joaquín</b><span class="what">Cálculo, comparación y vista Empresa</span></div>
+      <div style="flex:60"><span class="t">5:00</span><b>Mateo</b><span class="what">Control de acceso</span></div>
     </div>
   </div>
   <aside class="notes">
-    <p class="cue">Mateo cambia al dashboard → Gráficas → Por cuenta. Período 26–30 oct 2026.</p>
-    <p>Mateo maneja la computadora todo el tiempo; quien habla le pide “Mateo, abre…”.</p>
-    <ul>
-      <li><b>Fernando (1:00–3:15):</b> período · Banco G01 · Caja G02 · Ahorro G03.</li>
-      <li><b>Joaquín (3:15–5:00):</b> comparación G06 · Empresa G04 · noviembre G05 · ingreso nuevo G10.</li>
-      <li><b>Mateo (5:00–6:00):</b> Consulta G07 · token G08 · otra empresa G09.</li>
-    </ul>
-    <p><b>Al terminar la demo:</b> regresar a esta pestaña y presionar → (salta el respaldo y va a Validación).</p>
-    <p><b>Plan B:</b> si la demo falla, presionar ↓ para recorrer las 9 diapositivas de respaldo en el mismo orden, y → para salir a Validación.</p>
+    <p class="cue">Mateo cambia al dashboard. Período 26–30 oct 2026.</p>
+    <p>Mateo opera la computadora toda la exposición. Quien habla le pide en voz alta lo que necesita.</p>
+    <p><b>Al terminar la demo:</b> volver a esta pestaña y presionar → (salta el respaldo y va a Validación).</p>
+    <p><b>Plan B:</b> si la demo falla, ↓ recorre las 10 diapositivas de respaldo en el mismo orden; → sale a Validación.</p>
   </aside>
 </section>
 
 <!-- ---------- Respaldo de la demo (↓) ---------- -->
-<section class="slide" data-sub data-sec="2" data-who="Fernando" data-time="1:00 – 3:15" data-title="Respaldo · Banco">
-  <p class="over">Respaldo de la demo · G01</p>
-  <h2 class="h">Banco cierra en <span data-k="Banco.final"></span>, el mismo número que su balance.</h2>
-  <div class="chartwrap fill">
-    <div class="legend"><span><i style="background:var(--green)"></i>Entró</span><span><i style="background:var(--red)"></i>Salió</span><span><i class="line" style="background:var(--blue)"></i>Saldo acumulado</span></div>
-    <div class="chartbox"><canvas data-chart="Banco" aria-label="Banco: entra 3,000 el 26, salen 1,200 el 27 y 1,000 el 28; cierra en 1,800"></canvas></div>
-  </div>
-  <aside class="notes">
-    <p><b>1 · El período manda (20 s)</b></p>
-    <blockquote>“Arriba están la empresa, la moneda MXN y las fechas. Este selector es uno solo: alimenta tarjetas, tablas y gráficas. No hay una fecha distinta escondida en cada componente.”</blockquote>
-    <p><b>2 · Banco — G01 (45 s).</b> Elegir <i>Banco</i>.</p>
-    <blockquote>“Cada día tiene dos barras, verde para lo que entró y roja para lo que salió, y una línea que es el saldo acumulado. El 26 entraron 3,000 y la línea sube; el 27 y 28 hay gastos y baja. Termina en <b>1,800.00</b>, exactamente el mismo número que el balance de la cuenta.”</blockquote>
-    <p class="cue">Pasar el mouse sobre un punto: tooltip con dos decimales. Debajo de la gráfica, la comprobación dice «Coinciden».</p>
-  </aside>
-</section>
-
-<section class="slide" data-sub data-sec="2" data-who="Fernando" data-time="1:00 – 3:15" data-title="Respaldo · Caja">
-  <p class="over">Respaldo de la demo · G02</p>
-  <h2 class="h">Caja cae en números rojos el 29 y cierra en <span data-k="Caja.final"></span>.</h2>
-  <div class="chartwrap fill">
-    <div class="legend"><span><i style="background:var(--green)"></i>Entró</span><span><i style="background:var(--red)"></i>Salió</span><span><i class="line" style="background:var(--blue)"></i>Saldo acumulado</span><span><i style="background:rgba(236,70,71,.16)"></i>Zona en rojo</span></div>
-    <div class="chartbox"><canvas data-chart="Caja" aria-label="Caja: entra 500 el 26, salen 700 el 29; cierra en menos 200"></canvas></div>
-  </div>
-  <aside class="notes">
-    <p><b>3 · Caja — G02 (35 s).</b> Elegir <i>Caja</i>.</p>
-    <blockquote>“Caja es la que nos preocupa: entra poco, sale más y termina en <b>−200.00</b>. Lo marcamos en rojo para que se vea en un segundo, sin leer números.”</blockquote>
-    <p>En el dashboard: punto rojo, franja roja bajo cero y la etiqueta «Terminó en números rojos».</p>
-  </aside>
-</section>
-
-<section class="slide" data-sub data-sec="2" data-who="Fernando" data-time="1:00 – 3:15" data-title="Respaldo · Ahorro">
-  <p class="over">Respaldo de la demo · G03</p>
-  <h2 class="h">Un día sin movimientos no desaparece: queda en 0.00 y el saldo se conserva.</h2>
-  <div class="chartwrap fill">
-    <div class="legend"><span><i class="line" style="background:var(--blue)"></i>Saldo acumulado de Ahorro</span></div>
-    <div class="chartbox">
-      <canvas data-chart="Ahorro" aria-label="Ahorro: cinco días en cero"></canvas>
-      <div class="overlay"><span>Sin movimientos en el período</span></div>
+<section class="slide" data-sub data-sec="2" data-who="Fernando" data-time="1:00 – 3:15" data-title="Sesión y período">
+  <h2 class="h">El mismo período manda en toda la pantalla.</h2>
+  <div class="fill" style="display:flex;flex-direction:column;justify-content:center;gap:2cqw">
+    <div class="card appbar">
+      <div class="row">
+        <div><span class="ab-title">Gráficas por cuenta</span><span class="ab-sub">Empresa Demo Gráficas <i class="tag">MXN</i></span></div>
+        <span class="ctl">Cerrar sesión</span>
+      </div>
+      <div class="ab-ctrl">
+        <span class="ctl on"><svg class="svg-i"><use href="#i-calendar"/></svg>26 oct 2026 – 30 oct 2026<svg class="svg-i"><use href="#i-chevron"/></svg></span>
+        <span class="ctl"><svg class="svg-i"><use href="#i-refresh"/></svg>Actualizar</span>
+      </div>
+      <div class="ab-uses">Alimenta a <span class="pill">Indicadores</span><span class="pill">Tablas</span><span class="pill">Gráficas</span></div>
     </div>
+    <p class="cap">La empresa no se elige: viene en el <b>token firmado</b> que entrega el servidor al iniciar sesión.</p>
   </div>
   <aside class="notes">
-    <p><b>4 · Ahorro y el día sin movimientos — G03 (35 s).</b> Elegir <i>Ahorro</i>.</p>
-    <blockquote>“¿Y si un día no pasa nada? No desaparece: aparece con cero en ingresos y egresos, y la línea se queda plana porque el saldo se conserva. Ahorro no tuvo movimientos y el sistema lo dice claramente en vez de mostrar una gráfica rota. Mi parte fue el frontend: los selectores, conectar estas gráficas a la sesión y los estados de carga, error y vacío. Joaquín, ¿de dónde salen esos puntos?”</blockquote>
+    <p><b>1 · Sesión y período (35 s).</b> Señalar el encabezado.</p>
+    <blockquote>«Al iniciar sesión, el servidor entrega un token firmado con el usuario y su empresa. El dashboard lo manda en cada consulta, así que nadie elige su empresa: la define el token.</blockquote>
+    <blockquote>Arriba están la empresa, la moneda y el período. Hay un solo selector de fechas y alimenta las tarjetas, las tablas y las gráficas. Todo lo que ven corresponde siempre al mismo período.»</blockquote>
   </aside>
 </section>
 
-<section class="slide" data-sub data-sec="2" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Respaldo · Comparación">
-  <p class="over">Respaldo de la demo · G06</p>
+<section class="slide" data-sub data-sec="2" data-case="G01" data-who="Fernando" data-time="1:00 – 3:15" data-title="Banco">
+  <h2 class="h">Banco cierra en <span data-k="Banco.final"></span>, el mismo número que su balance.</h2>
+  <div class="card fill">
+    <div class="legend"><span><i class="sw" style="background:var(--income)"></i>Ingresos diarios (MXN)</span><span><i class="sw hatch" style="--c:var(--expense)"></i>Egresos diarios (MXN)</span><span><i class="sw line" style="background:var(--balance)"></i>Saldo acumulado (MXN)</span></div>
+    <div class="chartbox"><canvas data-chart="Banco" aria-label="Banco: entra 3,000 el 26, salen 1,200 el 27 y 1,000 el 28; cierra en 1,800"></canvas></div>
+    <p class="verify"><svg class="svg-i"><use href="#i-check"/></svg>Último punto de la línea: <b data-p="Banco.final"></b> · accountBalance.closingBalance: <b data-p="Banco.final"></b> · <span class="ok">Coinciden.</span></p>
+  </div>
+  <aside class="notes">
+    <p><b>2 · Banco (45 s).</b> Gráficas → Por cuenta → Banco, 26–30 oct → Actualizar.</p>
+    <blockquote>«Esta gráfica responde cómo se movió la cuenta. Las barras verdes son los ingresos de cada día, las rayadas son los egresos y la línea es el saldo acumulado.</blockquote>
+    <blockquote>Banco empieza en 1,000. El 26 cobra servicios por 3,000 y sube a 4,000. El 27 paga la renta, 1,200, y baja a 2,800. El 28 compra insumos por 1,000 y llega a 1,800. Ese último punto, 1,800.00, es el mismo cierre que da el balance de la cuenta, y la aplicación lo comprueba abajo con la palabra “Coinciden”.»</blockquote>
+    <p class="cue">Pasar el mouse sobre un punto: tooltip en MXN con dos decimales.</p>
+  </aside>
+</section>
+
+<section class="slide" data-sub data-sec="2" data-case="G02" data-who="Fernando" data-time="1:00 – 3:15" data-title="Caja">
+  <h2 class="h">Caja cierra en <span data-k="Caja.final"></span> aunque la empresa termina en positivo.</h2>
+  <div class="card fill">
+    <div class="row">
+      <div class="legend"><span><i class="sw" style="background:var(--income)"></i>Ingresos diarios</span><span><i class="sw hatch" style="--c:var(--expense)"></i>Egresos diarios</span><span><i class="sw line" style="background:var(--balance)"></i>Saldo acumulado</span></div>
+      <span class="pill bad">▼ Terminó en números rojos</span>
+    </div>
+    <div class="chartbox"><canvas data-chart="Caja" aria-label="Caja: entra 500 el 26, salen 700 el 29; cierra en menos 200"></canvas></div>
+    <p class="verify"><svg class="svg-i"><use href="#i-check"/></svg>El 27, 28 y 30 no hubo movimientos: esos días quedan en 0.00 y la línea sigue plana.</p>
+  </div>
+  <aside class="notes">
+    <p><b>3 · Caja y los días sin movimientos (45 s).</b> Seleccionar Caja.</p>
+    <blockquote>«Caja termina en −200.00 y la gráfica lo marca en rojo, con la etiqueta “Terminó en números rojos”. La empresa completa sigue en positivo; cada cuenta se evalúa por separado.</blockquote>
+    <blockquote>El 27, el 28 y el 30 Caja no tuvo movimientos. Esos días no desaparecen: salen en cero y la línea queda horizontal, porque el saldo no cambió.»</blockquote>
+    <p>⚠ El guion recibido decía que Caja no se movió el 26 y el 29; en los datos del repo esos son justo los dos días en que sí se movió.</p>
+  </aside>
+</section>
+
+<section class="slide" data-sub data-sec="2" data-case="G03" data-who="Fernando" data-time="1:00 – 3:15" data-title="Ahorro">
+  <h2 class="h">Ahorro no se movió, y la vista lo avisa en vez de mostrar una gráfica vacía.</h2>
+  <div class="card fill">
+    <div class="legend"><span><i class="sw line" style="background:var(--balance)"></i>Saldo acumulado de Ahorro (MXN)</span></div>
+    <div class="chartbox"><canvas data-chart="Ahorro" aria-label="Ahorro: cinco días en cero"></canvas></div>
+    <div class="alert"><svg class="svg-i"><use href="#i-calendar-off"/></svg><div><b>Sin movimientos en el período</b><span>Cada día aparece con ingresos y egresos en 0.00; el saldo se conserva en 0.00 MXN.</span></div></div>
+  </div>
+  <aside class="notes">
+    <blockquote>«Y si una cuenta no se movió en todo el período, como Ahorro, la vista lo avisa en lugar de mostrar una gráfica vacía.»</blockquote>
+    <p><b>4 · Cierre del bloque (10 s).</b></p>
+    <blockquote>«Mi parte fue el frontend: la sesión, el selector de período y de cuenta, y los estados de carga, error y vacío. Joaquín les explica de dónde salen estos puntos.»</blockquote>
+  </aside>
+</section>
+
+<section class="slide" data-sub data-sec="2" data-who="Joaquín" data-time="3:15 – 5:00" data-title="De dónde sale un punto">
+  <h2 class="h">Cada punto es el saldo del día anterior más lo que entró, menos lo que salió.</h2>
+  <div class="fill" style="display:flex;flex-direction:column;justify-content:center;gap:2cqw">
+    <div class="code"><p class="formula">saldo(día) = saldo(día anterior)
+           <span class="sq" style="background:var(--income)"></span>+ ingresos(día)
+           <span class="sq" style="background:var(--expense)"></span>− egresos(día)</p></div>
+    <p class="cap">PostgreSQL agrupa los movimientos activos de tu empresa por día. El servicio suma con <b>Decimal</b>, nunca con punto flotante.</p>
+  </div>
+  <aside class="notes">
+    <p><b>1 · De dónde sale un punto (30 s).</b></p>
+    <blockquote>«Ningún punto se calcula en el navegador. El dashboard pide la serie del período y el servidor hace el trabajo: toma los movimientos activos de la empresa del token, PostgreSQL los agrupa por día y, desde el saldo inicial, el servicio suma lo que entró y resta lo que salió cada día. Usamos decimales exactos, no punto flotante, para no perder centavos. La librería de gráficas solo dibuja lo que recibe.»</blockquote>
+  </aside>
+</section>
+
+<section class="slide" data-sub data-sec="2" data-case="G06" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Comparación de cuentas">
   <h2 class="h">Las cuatro cuentas suman exactamente el cierre general.</h2>
-  <div class="chartwrap fill">
-    <div class="legend"><span><i style="background:#B9B3A7"></i>Saldo inicial</span><span><i style="background:var(--blue)"></i>Saldo final</span><span><i style="background:var(--red)"></i>Final en rojo</span></div>
+  <div class="card fill">
+    <div class="legend"><span><i class="sw" style="background:var(--opening)"></i>Saldo inicial (MXN)</span><span><i class="sw" style="background:var(--balance)"></i>Saldo final (MXN)</span><span><i class="sw hatch" style="--c:var(--negative)"></i>Saldo final negativo</span></div>
     <div class="chartbox"><canvas data-chart="comparacion" aria-label="Saldo inicial y final de Banco, Caja, Ahorro y Tarjeta"></canvas></div>
-    <p class="sum" id="sumline"></p>
+    <p class="verify"><svg class="svg-i"><use href="#i-check"/></svg>Suma de saldos finales por cuenta: <b id="sumaCuentas"></b> · generalBalance.closingBalance: <b data-p="Empresa.final"></b> · <span class="ok" id="sumaOk">Coinciden.</span></p>
   </div>
   <aside class="notes">
-    <p class="cue">Gráficas → Por cuenta, gráfica de comparación.</p>
-    <blockquote>“Aquí ponemos las cuentas lado a lado: cómo empezaron y cómo terminaron. Caja es la única que cae debajo de cero, por eso no usamos pastel: una rebanada negativa no tiene sentido. Y si sumas los cierres de todas las cuentas da el cierre general. Cuadra.”</blockquote>
-    <p>En el dashboard la comparación es de barras horizontales: Caja aparece rayada en rojo con «▼ En rojo». Suma = <code>generalBalance.closingBalance</code>.</p>
+    <p><b>2 · Comparación de cuentas (30 s).</b> Bajar a la gráfica de comparación.</p>
+    <blockquote>«Aquí comparamos el saldo inicial y el final de cada cuenta. Usamos barras y no un pastel, porque un saldo puede ser negativo y una rebanada negativa no significa nada. Si sumamos los cierres, 1,800 menos 200 más cero más cero, da 1,600.00, que es el cierre general.»</blockquote>
   </aside>
 </section>
 
-<section class="slide" data-sub data-sec="2" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Respaldo · Empresa">
-  <p class="over">Respaldo de la demo · G04</p>
-  <h2 class="h">Toda la empresa va de <span data-k="Empresa.inicial"></span> a <span data-k="Empresa.final"></span>, igual que sus tarjetas.</h2>
-  <div class="chartwrap fill">
-    <div class="legend"><span><i style="background:var(--green)"></i>Entró</span><span><i style="background:var(--red)"></i>Salió</span><span><i class="line" style="background:var(--blue)"></i>Saldo de la empresa</span></div>
+<section class="slide" data-sub data-sec="2" data-case="G04" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Vista Empresa">
+  <h2 class="h">La empresa va de <span data-k="Empresa.inicial"></span> a <span data-k="Empresa.final"></span>, igual que su tarjeta de saldo final.</h2>
+  <div class="card fill">
+    <div class="row"><span class="card-title">Flujo de caja</span><span class="legend"><span><i class="sw line" style="background:var(--co-balance)"></i>Saldo acumulado (MXN)</span></span></div>
     <div class="chartbox"><canvas data-chart="Empresa" aria-label="Empresa: 1,000 al inicio, 4,500 el 26, 3,300, 2,300 y 1,600"></canvas></div>
   </div>
   <aside class="notes">
-    <p><b>Vista Empresa — G04 (35 s).</b> Abrir <i>Gráficas → Empresa</i>.</p>
-    <blockquote>“Esta es la foto de toda la empresa. Arranca en <b>1,000.00</b>, que es el saldo inicial, y cada punto le suma lo que entró ese día menos lo que salió. Termina en <b>1,600.00</b>: el mismo número que la tarjeta de saldo final de arriba. La gráfica y las tarjetas cuentan la misma historia, porque salen del mismo cálculo en el servidor.”</blockquote>
+    <p><b>3 · Vista Empresa (30 s).</b> Gráficas → Empresa.</p>
+    <blockquote>«Esta vista junta todas las cuentas. La línea empieza en 1,000.00, sube a 4,500 el 26 y termina en 1,600.00, igual que la tarjeta de saldo final. Coinciden porque la serie y el balance aplican la misma regla a los mismos movimientos, y el servidor lo verifica antes de responder.»</blockquote>
   </aside>
 </section>
 
-<section class="slide" data-sub data-sec="2" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Respaldo · De dónde sale un punto">
-  <p class="over">Respaldo de la demo · cómo se calcula</p>
-  <h2 class="h">Cada punto es el saldo de ayer, más lo que entró, menos lo que salió.</h2>
-  <div class="fill" style="display:flex;flex-direction:column;justify-content:center;gap:2.4cqw">
-<p class="eq">saldo(hoy) = saldo(ayer)
-          <span class="sw" style="background:var(--green)"></span>+ entró(hoy)
-          <span class="sw" style="background:var(--red)"></span>− salió(hoy)</p>
-    <p class="cap">Lo calcula PostgreSQL por día, solo con movimientos activos de tu empresa.</p>
+<section class="slide" data-sub data-sec="2" data-case="G05" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Noviembre">
+  <h2 class="h">En noviembre hubo 44 movimientos y el mes cerró en <span data-k="Noviembre.final"></span>.</h2>
+  <div class="card fill">
+    <div class="row">
+      <span class="card-title">Flujo de caja · 1 al 30 de noviembre</span>
+      <span class="legend"><span><i class="sw line" style="background:var(--co-balance)"></i>Saldo acumulado</span><span><i class="sw" style="background:var(--co-income)"></i>Ingresos diarios</span><span><i class="sw" style="background:var(--co-expense)"></i>Egresos diarios</span></span>
+    </div>
+    <div class="chartbox" style="flex:1.55"><canvas data-chart="Noviembre" aria-label="Saldo de la empresa en noviembre de 2026: cierra en 22,305.80"></canvas></div>
+    <div class="chartbox"><canvas data-chart="NoviembreBarras" aria-label="Ingresos hacia arriba y egresos hacia abajo por día en noviembre"></canvas></div>
   </div>
   <aside class="notes">
-    <p>Si preguntan de dónde sale un punto: <code>SUM(amount)</code> por día UTC de <code>transactionDate</code> en PostgreSQL, filtrado por la empresa del token y por movimientos activos. El servicio parte del <code>openingBalance</code> del balance y, antes de responder, comprueba que el último punto sea igual a <code>closingBalance</code>.</p>
-    <p>Decimal en el servidor y centavos en BigInt en el cliente: con float, 0.1 + 0.2 no da 0.3.</p>
+    <p><b>4 · Otro período (10 s).</b> Cambiar a 1–30 nov → Actualizar.</p>
+    <blockquote>«Con noviembre se hace una consulta nueva y cambian juntas las etiquetas, las tarjetas y las gráficas: 44 movimientos y un cierre de 22,305.80.»</blockquote>
+    <p>Si preguntan: domingos sin movimientos (1, 8, 15, 22 y 29), la nómina del 9 y Tarjeta en −20,413.20.</p>
   </aside>
 </section>
 
-<section class="slide" data-sub data-sec="2" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Respaldo · Noviembre">
-  <p class="over">Respaldo de la demo · G05</p>
-  <h2 class="h">Un mes completo: 44 movimientos y un cierre de <span data-k="Noviembre.final"></span>.</h2>
-  <div class="chartwrap fill">
-    <div class="legend"><span><i style="background:var(--green)"></i>Entró</span><span><i style="background:var(--red)"></i>Salió</span><span><i class="line" style="background:var(--blue)"></i>Saldo de la empresa</span></div>
-    <div class="chartbox"><canvas data-chart="Noviembre" aria-label="Empresa en noviembre de 2026: cierra en 22,305.80"></canvas></div>
-  </div>
-  <aside class="notes">
-    <p><b>Cambiar el período — G05 (20 s).</b> Poner 1–30 nov 2026 → <i>Actualizar</i>.</p>
-    <blockquote>“Ahora un mes completo con datos de prueba: más de 40 movimientos en 30 días. Cambian las etiquetas, las tarjetas y las gráficas, todo junto.”</blockquote>
-    <p>Recorrer con el tooltip: domingos vacíos (1, 8, 15, 22 y 29), la nómina del 9, el cierre en 22,305.80. En Por cuenta: Tarjeta termina en −20,413.20 y Ahorro no se mueve hasta el 16.</p>
-  </aside>
-</section>
-
-<section class="slide" data-sub data-sec="2" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Respaldo · Movimiento nuevo">
-  <p class="over">Respaldo de la demo · G10</p>
-  <h2 class="h">Un ingreso nuevo cambia la gráfica sin tocar una línea de código.</h2>
+<section class="slide" data-sub data-sec="2" data-case="G10" data-who="Joaquín" data-time="3:15 – 5:00" data-title="Movimiento nuevo">
+  <h2 class="h">Un ingreso nuevo aparece en la gráfica en cuanto se actualiza.</h2>
   <div class="delta fill">
-    <p class="cap">Banco al 30 de noviembre</p>
-    <div class="row"><span class="from">$16,980.10</span><span class="arr">→</span><span class="to">$18,214.66</span></div>
-    <p class="cap">Después de registrar un ingreso de $1,234.56 y presionar «Actualizar».</p>
+    <span class="kpi-lab"><svg class="svg-i"><use href="#i-wallet"/></svg>Saldo final de Banco al 30 de noviembre</span>
+    <div class="lane"><span class="from">$16,980.10</span><span class="arr">→</span><span class="to" data-count-to="18214.66" data-count-from="16980.10">$18,214.66</span></div>
+    <span><span class="pill good">+ $1,234.56 registrado en GraphiQL, luego «Actualizar»</span></span>
   </div>
   <aside class="notes">
-    <p><b>Un movimiento nuevo — G10 (20 s).</b> En GraphiQL, registrar un ingreso de 1,234.56 en Banco el 30 nov → en el dashboard, <i>Actualizar</i>.</p>
-    <blockquote>“Registro un ingreso y actualizo… la barra de ese día crece y la línea sube. No hay nada escrito a mano en el código: todo viene de la base de datos. Mi parte fue el backend: la consulta que agrupa los movimientos por día y calcula el saldo acumulado. Mateo, ¿esto lo puede ver cualquiera?”</blockquote>
-    <p>Después de la exposición: <code>python pruebas/unidad3_actividad4_datos.py --restaurar</code>.</p>
+    <p><b>Movimiento nuevo (5 s).</b> En GraphiQL, registrar un ingreso de 1,234.56 en Banco el 30 nov → en el dashboard, Actualizar.</p>
+    <blockquote>«Si registro un ingreso de 1,234.56 en Banco, al actualizar crece la barra del 30 y Banco pasa de 16,980.10 a 18,214.66.</blockquote>
+    <blockquote>Mi parte fue el backend: el modelo de datos, el cálculo de balances y las consultas de las series.»</blockquote>
   </aside>
 </section>
 
-<section class="slide" data-sub data-sec="2" data-who="Mateo" data-time="5:00 – 6:00" data-title="Respaldo · Seguridad">
-  <p class="over">Respaldo de la demo · G07 · G08 · G09</p>
-  <h2 class="h">Leer sí. Escribir no. Otra empresa, nunca.</h2>
-  <div class="sec fill">
-    <div>
-      <span class="who">Rol Consulta intenta registrar</span>
-      <h3>Leer sí, escribir no</h3>
+<section class="slide" data-sub data-sec="2" data-case="G07 · G08 · G09" data-who="Mateo" data-time="5:00 – 6:00" data-title="Control de acceso">
+  <h2 class="h">El servidor decide qué puede ver cada usuario.</h2>
+  <div class="log fill">
+    <div class="lrow">
+      <div class="q"><span>G07</span><b>Pedro, con rol Consulta, intenta registrar un ingreso</b></div>
       <p class="resp">Permiso denegado: el rol CONSULTA no tiene el permiso transactions.write</p>
     </div>
-    <div>
-      <span class="who">Token alterado</span>
-      <h3>De vuelta al login</h3>
+    <div class="lrow">
+      <div class="q"><span>G08</span><b>Alguien altera el token guardado en la sesión</b></div>
       <p class="resp">El token no es válido o ya venció</p>
     </div>
-    <div>
-      <span class="who">Cuenta de otra empresa</span>
-      <h3>Rechazada, sin pistas</h3>
+    <div class="lrow">
+      <div class="q"><span>G09</span><b>Se pide la serie de una cuenta de otra empresa</b></div>
       <p class="resp">Cuenta no disponible</p>
     </div>
   </div>
   <aside class="notes">
-    <p><b>1 · Rol Consulta — G07 (25 s).</b> Cerrar sesión y entrar con Pedro (Consulta).</p>
-    <blockquote>“Entro como Consulta: veo las gráficas, pero no hay botón para registrar movimientos. Si lo intento por el API, el servidor dice que no. Leer sí, escribir no.”</blockquote>
-    <p><b>2 · Token inválido — G08 (15 s).</b> Alterar el token en DevTools y recargar.</p>
-    <blockquote>“Si alguien altera su token, el sistema lo regresa al login. Cero números.”</blockquote>
-    <p><b>3 · Otra empresa — G09 (20 s)</b></p>
-    <blockquote>“¿Y si pido una cuenta de otra empresa? La empresa no la elige el usuario, sale del token. Si pido una cuenta ajena, se rechaza sin decir siquiera cómo se llama.”</blockquote>
-    <p>«Cuenta no disponible» es el mismo mensaje que para un ID que no existe.</p>
+    <blockquote>«La seguridad se decide en el servidor, no en la pantalla. Cada consulta financiera revisa que el token sea válido, que el rol tenga permiso de leer cuentas y movimientos, y que la cuenta pertenezca a su empresa.»</blockquote>
+    <p><b>1 · Rol Consulta (20 s).</b> Cerrar sesión y entrar con <code>pedro.graficas@empresa.test</code>.</p>
+    <blockquote>«Pedro tiene el rol Consulta. Ve las gráficas, pero no tiene botón para registrar movimientos. Y si lo intenta directo en el API, el servidor contesta: “Permiso denegado: el rol CONSULTA no tiene el permiso transactions.write”. Esconder el botón ayuda, pero quien decide es el servidor.»</blockquote>
+    <p><b>2 · Token alterado (20 s).</b> DevTools → Application → Session Storage → <code>dashboard.session</code> → cambiar un carácter del token → recargar.</p>
+    <blockquote>«Si alguien altera el token, la firma deja de coincidir. El servidor responde que el token no es válido o ya venció, y la aplicación regresa al inicio de sesión sin mostrar una sola cifra.»</blockquote>
+    <p><b>3 · Otra empresa (20 s).</b> En GraphiQL, pedir la serie de la «Cuenta ajena».</p>
+    <blockquote>«Si pido una cuenta de otra empresa, el servidor responde “Cuenta no disponible”, el mismo mensaje que para una cuenta que no existe. No revela su nombre ni sus importes, ni confirma que exista.»</blockquote>
+    <p>⚠ El guion recibido usaba <code>sinpermiso@demo.mx</code> y <code>dashboard.token</code>; ninguno existe en el proyecto.</p>
   </aside>
 </section>
 
 <!-- ================= 6 · VALIDACIÓN ================= -->
 <section class="slide" data-sec="3" data-who="Mateo" data-time="6:00 – 7:00" data-title="Validación">
-  <h2 class="h">Los 10 casos dan exactamente lo que calculamos a mano.</h2>
+  <h2 class="h">Los diez casos dan lo mismo que el cálculo a mano.</h2>
   <div class="val fill">
-    <p class="hero">10/10</p>
-    <div class="grid10">
-      <div><b>G01</b>Banco</div>
-      <div><b>G02</b>Caja en rojo</div>
-      <div><b>G03</b>Día vacío</div>
-      <div><b>G04</b>Empresa</div>
-      <div><b>G05</b>Período</div>
-      <div><b>G06</b>Suma</div>
-      <div><b>G07</b>Consulta</div>
-      <div><b>G08</b>Token</div>
-      <div><b>G09</b>Otra empresa</div>
-      <div><b>G10</b>Nuevo ingreso</div>
+    <p class="hero" data-count-int="10">10/10</p>
+    <div class="val-r">
+      <div class="sets">
+        <div><b>Datos de control</b><span>6 movimientos, resultado calculado a mano</span></div>
+        <div><b>Datos de visualización</b><span>Noviembre: 4 cuentas y 44 movimientos</span></div>
+      </div>
+      <div class="casos" id="casos"></div>
+      <p class="cap"><b>unittest</b>: 13 pruebas en verde · evidencias contra el API: 10 de 10</p>
     </div>
   </div>
   <aside class="notes">
-    <p class="cue">Mateo. Pantalla opcional: terminal con <code>python -m unittest pruebas.test_unidad3_actividad4_series -v</code> (13 pruebas OK) o <code>python pruebas/unidad3_actividad4_evidencias.py</code> (10/10 contra el API).</p>
-    <blockquote>“¿Cómo sabemos que no nos estamos engañando? Hicimos un conjunto pequeño de datos donde ya conocíamos el resultado a mano y escribimos pruebas automáticas: el saldo de Banco, la línea de la empresa, que las cuentas sumen el total y que no se pueda leer otra empresa. Los diez casos, del G01 al G10, están documentados con capturas. Mi parte fue la integración, los datos de demostración y las evidencias.”</blockquote>
-    <p>⚠ El guion original decía pytest; el repo usa <b>unittest</b>. Evidencias: <code>docs/Unidad3Actividad4/evidencias.md</code>.</p>
+    <p class="cue">Mateo. Terminal opcional: <code>python -m unittest pruebas.test_unidad3_actividad4_series -v</code> o <code>python pruebas/unidad3_actividad4_evidencias.py</code>.</p>
+    <blockquote>«Para no engañarnos usamos dos conjuntos de datos. El de control tiene seis movimientos y resultados calculados a mano; con él comprobamos las fórmulas. El de visualización es noviembre completo, con cuatro cuentas y 44 movimientos, para ver tendencias.</blockquote>
+    <blockquote>Las pruebas automáticas revisan el cierre de Banco, Caja en rojo, Ahorro en cero, la línea de la empresa, que la suma de las cuentas dé el total y que no se pueda leer una cuenta ajena. Los diez casos, de G01 a G10, dan lo esperado contra el API y están documentados con capturas. Mi parte fue la integración, los datos de demostración y las evidencias.»</blockquote>
+    <p>⚠ El guion recibido decía pytest; el repo usa unittest. Evidencias: <code>docs/Unidad3Actividad4/evidencias.md</code>.</p>
   </aside>
 </section>
 
 <!-- ================= 7 · LO MÁS DIFÍCIL ================= -->
 <section class="slide" data-sec="3" data-who="Ariff" data-time="7:00 – 8:00" data-title="Lo más difícil">
-  <h2 class="h">Lo más difícil: que la gráfica cuadrara al centavo con el balance.</h2>
+  <h2 class="h">Lo más difícil fue que la gráfica cuadrara al centavo con el balance.</h2>
   <div class="flow fill">
     <div class="stack">
-      <div class="fnode"><b>Serie</b><span>un punto por día</span></div>
-      <div class="fnode"><b>Balance</b><span>el cierre oficial</span></div>
+      <div class="fn"><b>Serie</b><span>un punto por día</span></div>
+      <div class="fn"><b>Balance</b><span>el cierre oficial</span></div>
     </div>
-    <div class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></div>
-    <div class="fnode q"><b>¿Cuadran al centavo?</b><span>último punto = cierre</span></div>
-    <div class="arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M14 6l6 6-6 6"/></svg></div>
+    <div class="flecha">→</div>
+    <div class="card q"><b>¿El último punto es igual al cierre?</b><span>se comprueba en el servidor, antes de responder</span></div>
+    <div class="flecha">→</div>
     <div class="stack">
-      <div class="fnode ok fragment"><b>Sí → se dibuja</b></div>
-      <div class="fnode no fragment"><b>No → reintenta y avisa</b><span>nunca una gráfica que no cuadra</span></div>
+      <div class="fn ok fragment"><b>Sí, se dibuja</b><span>con la comprobación «Coinciden»</span></div>
+      <div class="fn no fragment"><b>No, reintenta una vez</b><span>si sigue sin cuadrar, responde con un error</span></div>
     </div>
   </div>
   <aside class="notes">
-    <p class="cue">Ariff. Dos clics: «Sí» y «No».</p>
-    <blockquote>“Lo que más nos costó fue que la gráfica cuadrara al centavo con el balance: la serie y el balance se leen en dos consultas, y un movimiento registrado entre ambas podría desalinearlas. Lo resolvimos en el servicio: compara el último punto con el cierre <i>(clic)</i>, si cuadra se dibuja; <i>(clic)</i> si no, reintenta una vez y, si sigue sin cuadrar, responde con error en vez de dibujar una gráfica falsa. Diferencias pendientes: ninguna; los diez casos coinciden.”</blockquote>
-    <p>También corregimos (si sobra tiempo): un solo período para todas las secciones, y egresos y saldos negativos con rayado y «En rojo», no solo con color.</p>
+    <p class="cue">Ariff (7:00). Dos clics: «Sí» y «No».</p>
+    <blockquote>«Lo más difícil fue que la gráfica cuadrara al centavo con el balance. La serie y el balance se leen en dos consultas, y un movimiento registrado entre las dos podía desalinearlas. Lo resolvimos en el servidor: compara el último punto con el cierre <i>(clic)</i>, reintenta una vez <i>(clic)</i> y, si aún no cuadra, devuelve un error en lugar de una gráfica equivocada.</blockquote>
+    <blockquote>Como pendiente reconocemos <b>[completar con honestidad]</b>.»</blockquote>
+    <p>Sugerencia para el pendiente (confírmenla): la sesión dura 30 minutos (<code>JWT_EXPIRE_MINUTES=30</code>) y no se renueva sola.</p>
   </aside>
 </section>
 
 <!-- ================= 8 · CIERRE ================= -->
 <section class="slide" data-sec="3" data-who="Ariff" data-time="7:00 – 8:00" data-title="Cierre">
   <div class="close-head">
-    <h2 class="title"><span class="dim">Una tabla te dice cuánto.</span><br>Una gráfica te dice qué pasó.</h2>
+    <h2 class="title"><span class="dim">Una tabla dice cuánto dinero queda.</span><br>Una gráfica muestra cómo se llegó ahí.</h2>
     <p class="q">Gracias. ¿Preguntas?</p>
   </div>
-  <div class="chartwrap fill">
-    <div class="legend"><span><i style="background:var(--green)"></i>Entró</span><span><i style="background:var(--red)"></i>Salió</span><span><i class="line" style="background:var(--blue)"></i>Saldo de la empresa · noviembre 2026</span></div>
-    <div class="chartbox"><canvas data-chart="cierre" aria-label="Empresa en noviembre de 2026: cierra en 22,305.80"></canvas></div>
+  <div class="card fill">
+    <div class="row"><span class="card-title">Movimientos con saldo acumulado · noviembre 2026</span><span class="legend"><span><i class="sw line" style="background:var(--co-balance)"></i>Saldo acumulado (MXN)</span></span></div>
+    <div class="chartbox"><canvas data-chart="cierre" aria-label="Saldo de la empresa en noviembre de 2026: cierra en 22,305.80"></canvas></div>
   </div>
   <aside class="notes">
-    <blockquote>“Si tuviéramos que quedarnos con una sola gráfica, sería la de movimientos con saldo acumulado: en un vistazo ves cuándo entró el dinero, cuándo salió y si terminaste en rojo. Al principio les dije que una tabla te dice cuánto y una gráfica te dice qué pasó. Ahora ya lo vieron. Gracias, ¿preguntas?”</blockquote>
-    <p class="cue">Preguntas que los cuatro deben poder contestar en una frase</p>
+    <blockquote>«La gráfica que mejor comunica es la de movimientos con saldo acumulado: en una sola vista se ve cuándo entró el dinero, cuándo salió y si la cuenta terminó en rojo. Antes de usar datos reales agregaríamos <b>[completar: una mejora concreta]</b>. Gracias, ¿preguntas?»</blockquote>
+    <p>Sugerencia para la mejora (confírmenla): renovar la sesión sin salir de la pantalla, o permitir períodos de más de un año (hoy el máximo es 366 días).</p>
+    <p class="cue">Preguntas esperadas</p>
     <ul>
-      <li><b>¿De dónde sale un punto?</b> <code>SUM(amount)</code> por día de <code>transactionDate</code> en PostgreSQL, de la empresa del token y solo activos; se suma el net al saldo anterior.</li>
-      <li><b>¿Por qué el último saldo coincide con el balance?</b> Parte del <code>openingBalance</code> del mismo balance y el servicio comprueba que el último punto = <code>closingBalance</code>.</li>
+      <li><b>¿De dónde sale un punto?</b> Del servidor: ingresos y egresos activos de ese día, aplicados al saldo del día anterior.</li>
+      <li><b>¿Por qué coincide con el balance?</b> La serie parte del saldo inicial del balance y el servicio comprueba que el último punto sea el cierre.</li>
       <li><b>¿Día sin movimientos?</b> Aparece una vez con 0.00 y conserva el saldo del día anterior.</li>
-      <li><b>¿Cómo se impide leer otra empresa?</b> La empresa sale del JWT; si la cuenta no es suya: «Cuenta no disponible», sin nombre ni importes.</li>
-      <li><b>¿Por qué no un pastel?</b> Los saldos pueden ser negativos; una rebanada negativa no significa nada.</li>
-      <li><b>¿Por qué Decimal y no float?</b> 0.1 + 0.2 no da 0.3. Decimal en el servidor, centavos en BigInt en el cliente.</li>
-      <li><b>¿Qué hizo cada quien?</b> Ariff diseño, Fernando frontend, Joaquín backend, Mateo integración, datos y evidencias.</li>
+      <li><b>¿Cómo se impide leer otra empresa?</b> La empresa sale del token firmado; una cuenta ajena recibe «Cuenta no disponible».</li>
+      <li><b>¿Dónde se validan los permisos?</b> En el servidor, antes de leer datos. Ocultar un botón no es seguridad.</li>
+      <li><b>¿Por qué Decimal y no float?</b> 0.1 + 0.2 no da 0.3; con dinero no se pierde un centavo.</li>
+      <li><b>¿Por qué no un pastel?</b> Un saldo puede ser negativo y una rebanada negativa no tiene interpretación.</li>
+      <li><b>¿Qué hizo cada quien?</b> Ariff: diseño de vistas · Fernando: frontend · Joaquín: backend y cálculo · Mateo: integración, datos y evidencias.</li>
     </ul>
   </aside>
 </section>
+
+<!-- Pie global con indicador animado -->
+<div class="foot off" id="foot" aria-hidden="true">
+  <div class="secs" id="secs">
+    <svg class="mark" viewBox="230 273 256 222"><image href="assets/finmetrics-brand.png" width="1376" height="768" filter="url(#fm-bg)"/></svg>
+    <span data-s="1">Arquitectura y estado</span><span data-s="2">Demo en vivo</span><span data-s="3">Validación</span>
+    <i class="ind" id="ind"></i>
+  </div>
+  <span class="n" id="footn"></span>
+</div>
 
 </div><!-- /.deck -->
 
@@ -535,12 +671,12 @@ body.show-help .help{display:grid}
     <table>
       <tr><td><kbd>→</kbd> <kbd>AvPág</kbd> clic</td><td>Siguiente (salta el respaldo)</td></tr>
       <tr><td><kbd>←</kbd> <kbd>RePág</kbd></td><td>Anterior</td></tr>
-      <tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Entrar / salir del respaldo de la demo</td></tr>
+      <tr><td><kbd>↓</kbd> / <kbd>↑</kbd></td><td>Entrar o salir del respaldo de la demo</td></tr>
       <tr><td><kbd>Espacio</kbd></td><td>Todo en orden, incluido el respaldo</td></tr>
       <tr><td><kbd>7</kbd> <kbd>Enter</kbd></td><td>Ir a la diapositiva 7</td></tr>
       <tr><td><kbd>N</kbd> · <kbd>R</kbd></td><td>Notas y cronómetro · reiniciar cronómetro</td></tr>
       <tr><td><kbd>F</kbd></td><td>Pantalla completa</td></tr>
-      <tr><td><kbd>?</kbd> <kbd>Esc</kbd></td><td>Mostrar / cerrar esta ayuda</td></tr>
+      <tr><td><kbd>?</kbd> <kbd>Esc</kbd></td><td>Mostrar o cerrar esta ayuda</td></tr>
     </table>
   </div>
 </div>
@@ -561,7 +697,6 @@ const DATOS = {
     Tarjeta: { inicial: 0,    ingresos: [0, 0, 0, 0, 0],    egresos: [0, 0, 0, 0, 0] },
   },
 };
-// Serie global de noviembre (companyFinancialSeries) de datos_demo.md.
 const NOVIEMBRE = {
   inicial: 1600,
   ingresos: [0, 14350.50, 2340.00, 0, 980.00, 6800.00, 3150.00, 0, 0, 1420.00,
@@ -572,6 +707,8 @@ const NOVIEMBRE = {
              0, 0, 9600.00, 980.45, 1500.00, 540.00, 4310.20, 0, 0, 9800.00],
 };
 const DIAS_NOV = NOVIEMBRE.ingresos.map((_, i) => `${i + 1} nov`);
+const CASOS = [['G01', 'Banco'], ['G02', 'Caja en rojo'], ['G03', 'Día sin movimientos'], ['G04', 'Empresa'], ['G05', 'Cambio de período'],
+               ['G06', 'Suma de cuentas'], ['G07', 'Rol Consulta'], ['G08', 'Token alterado'], ['G09', 'Otra empresa'], ['G10', 'Movimiento nuevo']];
 
 /* ---------- Cálculo ---------- */
 const cents = v => Math.round(v * 100);
@@ -596,41 +733,98 @@ S.Empresa = calcular({
   egresos: DATOS.dias.map((_, i) => todas.reduce((a, c) => a + c.egresos[i], 0)),
 });
 S.Noviembre = calcular(NOVIEMBRE);
+const valor = ruta => { const [a, b] = ruta.split('.'); return S[a][b]; };
 
-/* ---------- Formato ---------- */
+/* ---------- Formato (como lib/format.ts de la app) ---------- */
 const nf = new Intl.NumberFormat('es-MX', { style: 'currency', currency: DATOS.moneda, minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const nfShort = new Intl.NumberFormat('es-MX', { style: 'currency', currency: DATOS.moneda, maximumFractionDigits: 0 });
+const n2 = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nAxis = new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 });
+const nCompact = new Intl.NumberFormat('es-MX', { notation: 'compact', maximumFractionDigits: 1 });
 const money = v => nf.format(v).replace('-', '−');
-const moneyShort = v => nfShort.format(v).replace('-', '−');
-const plain = v => money(v).replace('$', '');
+const plain = v => n2.format(v).replace('-', '−');
 
-document.querySelectorAll('[data-k]').forEach(el => {
-  const [cuenta, campo] = el.dataset.k.split('.');
-  el.textContent = money(S[cuenta][campo]);
-});
-(function sumLine() {
-  const nombres = Object.keys(DATOS.cuentas);
-  const partes = nombres.map((n, i) => {
-    const v = S[n].final;
-    return (i === 0 ? '' : (v < 0 ? ' − ' : ' + ')) + plain(Math.abs(v));
-  }).join('');
-  const total = pesos(nombres.reduce((a, n) => a + cents(S[n].final), 0));
-  const ok = cents(total) === cents(S.Empresa.final);
-  document.getElementById('sumline').innerHTML =
-    `${partes} = <b>${plain(total)}</b> ${ok ? '= cierre general ✓' : '≠ cierre general'}`;
+document.querySelectorAll('[data-k]').forEach(el => (el.textContent = money(valor(el.dataset.k))));
+document.querySelectorAll('[data-p]').forEach(el => (el.textContent = plain(valor(el.dataset.p))));
+(function suma() {
+  const total = pesos(Object.keys(DATOS.cuentas).reduce((a, n) => a + cents(S[n].final), 0));
+  document.getElementById('sumaCuentas').textContent = plain(total);
+  if (cents(total) !== cents(S.Empresa.final)) { const ok = document.getElementById('sumaOk'); ok.textContent = 'No coinciden.'; ok.style.color = 'var(--negative)'; }
 })();
+document.getElementById('casos').innerHTML = CASOS.map(([g, t]) =>
+  `<div><svg class="svg-i"><use href="#i-check"/></svg><b>${g}</b>${t}</div>`).join('');
 
-/* ---------- Gráficas ---------- */
-const P = { paper: '#F6F4EF', ink: '#191919', ink2: '#4F4B44', ink3: '#6F6A62', rule: '#E3DED3', rule2: '#CFC9BD',
-            green: '#008A17', red: '#EC4647', blue: '#257DE0', gray: '#B9B3A7' };
-const FONT = getComputedStyle(document.documentElement).getPropertyValue('--font').trim();
+/* ---------- Movimiento: un solo patrón (curva de la app), respetando «reducir movimiento» ---------- */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sinAnim = () => REDUCED || window.SIN_ANIM === true;
+const easeOut = p => 1 - Math.pow(1 - p, 4);
+
+// Una cifra cuenta hasta su valor (solo la cifra protagonista de la diapositiva).
+function contar(el) {
+  if (sinAnim()) return;
+  let desde, hasta, fmt;
+  if (el.dataset.countInt) { desde = 0; hasta = +el.dataset.countInt; fmt = v => `${Math.round(v)}/${hasta}`; }
+  else if (el.dataset.countTo) { desde = +el.dataset.countFrom; hasta = +el.dataset.countTo; fmt = money; }
+  else { hasta = valor(el.dataset.count); desde = 0; fmt = el.dataset.fmt === 'plain' ? plain : money; }
+  const final = el.textContent, t0 = performance.now(), ms = 900;
+  const paso = t => {
+    const p = Math.min(1, (t - t0) / ms);
+    el.textContent = p < 1 ? fmt(desde + (hasta - desde) * easeOut(p)) : final;
+    if (p < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+const contables = root => [...root.querySelectorAll('[data-count],[data-count-to],[data-count-int]')];
+
+/* ---------- Gráficas: colores y trazos de components/charts/chartTheme.ts ---------- */
+const C = {
+  income: '#34d399', expense: '#fb7185', balance: '#60a5fa', negative: '#f87171', opening: '#a1a1aa',
+  grid: 'rgba(255,255,255,0.08)', axis: '#a1a1aa', text: '#e4e4e7', card: '#151d22', dot: '#09090b',
+  coIncome: '#5add85', coExpense: '#ff8ca1', coBalance: '#77d3ff', coGrid: 'rgba(182,218,236,0.14)', coAxis: '#a6b4bf',
+};
+const BODY = '"IBM Plex Sans Variable", "IBM Plex Sans", "Segoe UI", sans-serif';
 const deck = document.getElementById('deck');
 const k = () => Math.max(0.75, deck.clientWidth / 1280);
-const fontPx = () => Math.round(14 * k());
+const fontPx = () => Math.round(13 * k());
+const fuentes = document.fonts
+  ? Promise.all(['600 16px "Montserrat Variable"', '400 16px "IBM Plex Sans Variable"', '400 16px "IBM Plex Mono"'].map(f => document.fonts.load(f))).catch(() => {})
+  : Promise.resolve();
 
-// Etiquetas directas en puntos elegidos (inicio, pico, cierre): texto en tinta con halo de papel.
-const directLabels = {
-  id: 'directLabels',
+function rayado(color) {
+  const s = Math.round(7 * k()), cv = document.createElement('canvas');
+  cv.width = cv.height = s;
+  const x = cv.getContext('2d');
+  x.strokeStyle = color; x.lineWidth = Math.max(1.5, 1.6 * k());
+  x.beginPath();
+  for (let o = -s; o <= s; o += s) { x.moveTo(o, s); x.lineTo(o + s, 0); }
+  x.stroke();
+  return x.createPattern(cv, 'repeat');
+}
+function alpha(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
+
+// Las series se dibujan de izquierda a derecha, como avanza el tiempo (barrido con recorte).
+const barrido = {
+  id: 'barrido',
+  beforeInit(chart) { chart.$prog = sinAnim() ? 1 : 0; },
+  beforeDatasetsDraw(chart) {
+    if ((chart.$prog ?? 1) >= 1) return;
+    const a = chart.chartArea, { ctx } = chart;
+    ctx.save(); ctx.beginPath();
+    ctx.rect(0, 0, a.left + (a.right - a.left + 140 * k()) * chart.$prog, chart.height);
+    ctx.clip(); chart.$clip = true;
+  },
+  afterDatasetsDraw(chart) { if (chart.$clip) { chart.ctx.restore(); chart.$clip = false; } },
+};
+function barrer(chart) {
+  if (!chart.$barrido) return;
+  if (sinAnim()) { chart.$prog = 1; chart.draw(); return; }
+  const t0 = performance.now(), ms = 1100;
+  chart.$prog = 0; chart.draw();
+  const paso = t => { const p = Math.min(1, (t - t0) / ms); chart.$prog = easeOut(p); chart.draw(); if (p < 1 && chart.$prog < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+// Etiquetas directas (inicio, pico, cierre) con halo del color de la tarjeta.
+const etiquetas = {
+  id: 'etiquetas',
   afterDatasetsDraw(chart) {
     const { ctx } = chart;
     chart.data.datasets.forEach((ds, di) => {
@@ -642,131 +836,194 @@ const directLabels = {
         const off = 13 * k();
         let x = pt.x, y = pt.y;
         ctx.save();
-        ctx.font = `600 ${Math.round(fontPx() * 1.15)}px ${FONT}`;
+        ctx.font = `600 ${Math.round(fontPx() * 1.15)}px ${BODY}`;
         ctx.textBaseline = 'middle';
         if (m.pos === 'right') { ctx.textAlign = 'left'; x += off; }
-        else if (m.pos === 'left') { ctx.textAlign = 'right'; x -= off; }
         else if (m.pos === 'below') { ctx.textAlign = 'center'; y += off * 1.5; }
         else { ctx.textAlign = 'center'; y -= off * 1.5; }
-        ctx.lineJoin = 'round'; ctx.lineWidth = 6 * k(); ctx.strokeStyle = P.paper;
+        ctx.lineJoin = 'round'; ctx.lineWidth = 6 * k(); ctx.strokeStyle = C.card;
         ctx.strokeText(m.text, x, y);
-        ctx.fillStyle = P.ink; ctx.fillText(m.text, x, y);
+        ctx.fillStyle = C.text; ctx.fillText(m.text, x, y);
         ctx.restore();
       });
     });
   },
 };
-// Franja roja suave bajo cero.
 const zonaRoja = {
   id: 'zonaRoja',
   beforeDatasetsDraw(chart) {
     const a = chart.chartArea, y0 = chart.scales.y.getPixelForValue(0);
     if (y0 >= a.bottom) return;
     const { ctx } = chart;
-    ctx.save(); ctx.fillStyle = 'rgba(236,70,71,.10)';
+    ctx.save(); ctx.fillStyle = 'rgba(248,113,113,.10)';
     ctx.fillRect(a.left, Math.max(y0, a.top), a.right - a.left, a.bottom - Math.max(y0, a.top));
     ctx.restore();
   },
 };
-// Etiquetas de valor sobre las barras de saldo final (comparación).
-const valorFinal = {
-  id: 'valorFinal',
+const valoresH = {
+  id: 'valoresH',
   afterDatasetsDraw(chart) {
-    const { ctx } = chart, meta = chart.getDatasetMeta(1), ds = chart.data.datasets[1];
-    meta.data.forEach((bar, j) => {
-      const v = ds.data[j], neg = v < 0;
-      ctx.save();
-      ctx.font = `600 ${Math.round(fontPx() * 1.15)}px ${FONT}`;
-      ctx.fillStyle = P.ink; ctx.textAlign = 'center';
-      ctx.textBaseline = neg ? 'top' : 'bottom';
-      ctx.fillText(money(v), bar.x, neg ? bar.y + 6 * k() : bar.y - 6 * k());
-      ctx.restore();
+    const { ctx } = chart;
+    chart.data.datasets.forEach((ds, di) => {
+      chart.getDatasetMeta(di).data.forEach((bar, j) => {
+        const v = ds.data[j];
+        if (di === 0 && v === 0) return;
+        const neg = v < 0, off = 8 * k();
+        ctx.save();
+        ctx.font = `${di === 1 ? 600 : 500} ${Math.round(fontPx() * (di === 1 ? 1.05 : 0.92))}px ${BODY}`;
+        ctx.fillStyle = di === 1 ? C.text : C.axis;
+        ctx.textBaseline = 'middle'; ctx.textAlign = neg ? 'right' : 'left';
+        ctx.fillText(plain(v), neg ? bar.x - off : bar.x + off, bar.y);
+        ctx.restore();
+      });
     });
   },
 };
 
-function opciones({ largo = false, yExtra = {} } = {}) {
+function opciones({ co = false, largo = false, yExtra = {}, compacto = false } = {}) {
+  const grid = co ? C.coGrid : C.grid, axis = co ? C.coAxis : C.axis;
   return {
     responsive: true, maintainAspectRatio: false, animation: false,
     interaction: { mode: 'index', intersect: false },
-    layout: { padding: { top: 34 * k(), right: 96 * k(), left: 4, bottom: 0 } },
+    layout: { padding: { top: 30 * k(), right: 100 * k(), left: 4, bottom: 0 } },
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: P.ink, titleColor: '#fff', bodyColor: '#F1EEE8', padding: 12 * k(), boxPadding: 6,
-        titleFont: { size: fontPx(), weight: '600' }, bodyFont: { size: fontPx() }, usePointStyle: true,
-        callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? '—' : money(c.parsed.y)}` },
+        backgroundColor: '#1a242b', borderColor: 'rgba(255,255,255,0.12)', borderWidth: 1,
+        titleColor: '#fff', bodyColor: C.text, padding: 12 * k(), boxPadding: 6, usePointStyle: true,
+        titleFont: { family: BODY, size: fontPx(), weight: '600' }, bodyFont: { family: BODY, size: fontPx() },
+        callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y == null ? '—' : plain(Math.abs(c.parsed.y))} MXN` },
       },
     },
     scales: {
-      x: { grid: { display: false }, border: { color: P.rule2 },
-           ticks: { color: P.ink2, font: { size: fontPx() }, maxRotation: 0, autoSkip: true, maxTicksLimit: largo ? 8 : 12 } },
-      y: { border: { display: false }, grid: { color: c => (c.tick.value === 0 ? P.rule2 : P.rule) },
-           ticks: { color: P.ink3, font: { size: fontPx() }, maxTicksLimit: 5, padding: 10 * k(), callback: v => moneyShort(v) },
+      x: { grid: { display: false }, border: { color: grid },
+           ticks: { color: axis, font: { family: BODY, size: fontPx() }, maxRotation: 0, autoSkip: true, maxTicksLimit: largo ? 10 : 12 } },
+      y: { border: { display: false }, grid: { color: c => (c.tick.value === 0 ? 'rgba(161,161,170,0.6)' : grid) },
+           ticks: { color: axis, font: { family: BODY, size: fontPx() }, maxTicksLimit: 5, padding: 10 * k(),
+                    callback: v => (compacto ? nCompact.format(v) : nAxis.format(v)) },
            ...yExtra },
     },
   };
 }
-// Barras de lo que entró y salió + línea del saldo acumulado (un solo eje en MXN).
-function combo(cv, s, dias, { marcas = () => [], negativo = false, soloLinea = false } = {}) {
-  const sc = k(), labels = ['Inicial', ...dias], saldo = [s.inicial, ...s.saldos], n = saldo.length, last = n - 1;
-  const largo = n > 12;
+function cuenta(cv, s, { marcas = () => [], negativo = false, soloLinea = false, yExtra = {} } = {}) {
+  const sc = k(), labels = ['Inicial', ...DATOS.dias], saldo = [s.inicial, ...s.saldos], last = saldo.length - 1;
   const linea = {
-    type: 'line', label: 'Saldo', data: saldo, borderColor: P.blue, borderWidth: 2 * sc, tension: 0,
-    borderJoinStyle: 'round', borderCapStyle: 'round',
-    pointRadius: saldo.map((_, i) => (i === last ? 5.5 * sc : largo ? 0 : 4 * sc)), pointHoverRadius: 6 * sc,
-    pointBackgroundColor: saldo.map(v => (v < 0 ? P.red : P.blue)), pointBorderColor: P.paper, pointBorderWidth: 2 * sc,
-    segment: negativo ? { borderColor: c => (c.p1.parsed.y < 0 ? P.red : P.blue) } : undefined,
-    marcas: marcas(saldo, last), order: 0,
+    type: 'line', label: 'Saldo acumulado', data: saldo, borderColor: C.balance, borderWidth: 3 * sc, tension: 0,
+    pointRadius: saldo.map((v, i) => (v < 0 || i === last ? 6 * sc : 4.5 * sc)), pointHoverRadius: 7 * sc,
+    pointBackgroundColor: saldo.map(v => (v < 0 ? C.negative : C.balance)), pointBorderColor: C.dot, pointBorderWidth: 1.5 * sc,
+    marcas: marcas(saldo, last), order: 0, clip: 12 * sc,
   };
-  const barra = (label, data, color) => ({
-    label, data: [null, ...data], backgroundColor: color, borderRadius: 4 * sc, borderSkipped: 'start',
-    maxBarThickness: 24 * sc, barPercentage: 0.86, categoryPercentage: largo ? 0.8 : 0.6, order: 1,
+  const barra = (label, data, fill, borde) => ({
+    label, data: [null, ...data], backgroundColor: fill, borderColor: borde || 'transparent', borderWidth: borde ? 1 : 0,
+    borderRadius: 2 * sc, borderSkipped: 'start', maxBarThickness: 22 * sc, barPercentage: 0.9, categoryPercentage: 0.55, order: 1,
   });
-  return new Chart(cv, {
+  const ch = new Chart(cv, {
     type: 'bar',
-    data: { labels, datasets: soloLinea ? [linea] : [linea, barra('Entró', s.ingresos, P.green), barra('Salió', s.egresos, P.red)] },
-    options: opciones({ largo }),
-    plugins: [directLabels, ...(negativo ? [zonaRoja] : [])],
+    data: { labels, datasets: soloLinea ? [linea] : [linea, barra('Ingresos', s.ingresos, C.income), barra('Egresos', s.egresos, rayado(C.expense), C.expense)] },
+    options: opciones({ yExtra }),
+    plugins: [...(negativo ? [zonaRoja] : []), etiquetas, barrido],
   });
+  ch.$barrido = true; return ch;
 }
+function flujo(cv, s, dias, { marcas = () => [] } = {}) {
+  const sc = k(), labels = ['Inicial', ...dias], saldo = [s.inicial, ...s.saldos], last = saldo.length - 1, largo = saldo.length > 12;
+  const idx = new Set(marcas(saldo, last).map(m => m.i));
+  const ch = new Chart(cv, {
+    type: 'line',
+    data: { labels, datasets: [{
+      label: 'Saldo acumulado', data: saldo, borderColor: C.coBalance, borderWidth: 2.5 * sc, tension: 0, fill: 'origin',
+      backgroundColor: c => {
+        const a = c.chart.chartArea; if (!a) return alpha(C.coBalance, 0.15);
+        const g = c.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+        g.addColorStop(0, alpha(C.coBalance, 0.32)); g.addColorStop(1, alpha(C.coBalance, 0.02)); return g;
+      },
+      pointRadius: saldo.map((_, i) => (i === last ? 5.5 * sc : idx.has(i) || !largo ? 3.5 * sc : 0)), pointHoverRadius: 6 * sc,
+      pointBackgroundColor: C.coBalance, pointBorderColor: C.dot, pointBorderWidth: 1.5 * sc,
+      marcas: marcas(saldo, last), clip: 12 * sc,
+    }] },
+    options: opciones({ co: true, largo, compacto: largo }),
+    plugins: [etiquetas, barrido],
+  });
+  ch.$barrido = true; return ch;
+}
+function barrasEmpresa(cv, s, dias) {
+  const sc = k(), o = opciones({ co: true, largo: true, compacto: true });
+  o.layout.padding.top = 6 * sc;
+  o.scales.x.stacked = true; o.scales.y.stacked = true;
+  const ch = new Chart(cv, {
+    type: 'bar',
+    data: { labels: dias, datasets: [
+      { label: 'Ingresos', data: s.ingresos, backgroundColor: C.coIncome, borderRadius: 2 * sc, maxBarThickness: 16 * sc, barPercentage: 0.7 },
+      { label: 'Egresos', data: s.egresos.map(v => -v), backgroundColor: C.coExpense, borderRadius: 2 * sc, maxBarThickness: 16 * sc, barPercentage: 0.7 },
+    ] },
+    options: o,
+    plugins: [barrido],
+  });
+  ch.$barrido = true; return ch;
+}
+// Comparación: las barras crecen desde cero (la única gráfica sin barrido: no es una serie de tiempo).
 function comparacion(cv) {
   const sc = k(), nombres = Object.keys(DATOS.cuentas);
   const ini = nombres.map(n => S[n].inicial), fin = nombres.map(n => S[n].final);
-  const all = [...ini, ...fin], max = Math.max(0, ...all), min = Math.min(0, ...all), pad = (max - min || 1) * 0.18;
-  const barra = (label, data, color) => ({ label, data, backgroundColor: color, borderRadius: 4 * sc, borderSkipped: 'start',
-    maxBarThickness: 24 * sc * 1.6, barPercentage: 0.8, categoryPercentage: 0.5 });
+  const all = [...ini, ...fin], max = Math.max(0, ...all), min = Math.min(0, ...all), pad = (max - min || 1) * 0.2;
+  const o = opciones();
+  o.indexAxis = 'y';
+  o.animation = sinAnim() ? false : { duration: 700, easing: 'easeOutQuart', delay: c => (c.type === 'data' && c.mode === 'default' ? c.dataIndex * 90 + c.datasetIndex * 40 : 0) };
+  o.interaction = { mode: 'nearest', axis: 'y', intersect: false };
+  o.layout.padding = { top: 6 * sc, right: 90 * sc, left: 70 * sc, bottom: 0 };
+  o.plugins.tooltip.callbacks.label = c => ` ${c.dataset.label}: ${plain(c.parsed.x)} MXN`;
+  o.scales = {
+    x: { suggestedMin: min - pad, suggestedMax: max + pad, border: { display: false },
+         grid: { color: c => (c.tick.value === 0 ? 'rgba(161,161,170,0.6)' : C.grid) },
+         ticks: { color: C.axis, font: { family: BODY, size: fontPx() }, maxTicksLimit: 6, callback: v => nAxis.format(v) } },
+    y: { grid: { display: false }, border: { display: false },
+         ticks: { font: { family: BODY, size: Math.round(fontPx() * 1.1), weight: '600' }, padding: 10 * sc,
+                  color: c => (fin[c.index] < 0 ? '#fca5a5' : C.text),
+                  callback: (v, i) => (fin[i] < 0 ? [nombres[i], '▼ En rojo'] : nombres[i]) } },
+  };
   return new Chart(cv, {
     type: 'bar',
-    data: { labels: nombres, datasets: [barra('Saldo inicial', ini, P.gray), barra('Saldo final', fin, fin.map(v => (v < 0 ? P.red : P.blue)))] },
-    options: opciones({ yExtra: { suggestedMax: max + pad, suggestedMin: min - pad } }),
-    plugins: [valorFinal],
+    data: { labels: nombres, datasets: [
+      { label: 'Saldo inicial', data: ini, backgroundColor: C.opening, borderRadius: 2 * sc, borderSkipped: 'start', maxBarThickness: 14 * sc, barPercentage: 0.85, categoryPercentage: 0.7 },
+      { label: 'Saldo final', data: fin, backgroundColor: fin.map(v => (v < 0 ? rayado(C.negative) : C.balance)),
+        borderColor: fin.map(v => (v < 0 ? C.negative : 'transparent')), borderWidth: fin.map(v => (v < 0 ? 1 : 0)),
+        borderRadius: 2 * sc, borderSkipped: 'start', maxBarThickness: 22 * sc, barPercentage: 0.85, categoryPercentage: 0.7 },
+    ] },
+    options: o,
+    plugins: [valoresH],
   });
 }
-const pico = (saldo) => saldo.indexOf(Math.max(...saldo));
+const pico = s => s.indexOf(Math.max(...s));
 const CREADORES = {
-  hook: cv => combo(cv, S.Empresa, DATOS.dias, { soloLinea: true,
+  hook: cv => flujo(cv, S.Empresa, DATOS.dias, {
     marcas: (s, l) => [{ i: 0, text: money(s[0]), pos: 'below' }, { i: pico(s), text: money(s[pico(s)]), pos: 'above' }, { i: l, text: money(s[l]), pos: 'right' }] }),
-  Banco: cv => combo(cv, S.Banco, DATOS.dias, {
+  Banco: cv => cuenta(cv, S.Banco, {
     marcas: (s, l) => [{ i: pico(s), text: money(s[pico(s)]), pos: 'above' }, { i: l, text: money(s[l]), pos: 'right' }] }),
-  Caja: cv => combo(cv, S.Caja, DATOS.dias, { negativo: true,
-    marcas: (s, l) => [{ i: l, text: money(s[l]), pos: 'right' }] }),
-  Ahorro: cv => combo(cv, S.Ahorro, DATOS.dias, { soloLinea: true,
-    marcas: (s, l) => [{ i: l, text: money(s[l]), pos: 'right' }] }),
+  Caja: cv => cuenta(cv, S.Caja, { negativo: true, marcas: (s, l) => [{ i: l, text: money(s[l]), pos: 'right' }] }),
+  // Todo en cero: se fija la escala para que el eje no repita «1».
+  Ahorro: cv => cuenta(cv, S.Ahorro, { soloLinea: true, yExtra: { min: 0, max: 1000 }, marcas: (s, l) => [{ i: l, text: money(s[l]), pos: 'right' }] }),
   comparacion: cv => comparacion(cv),
-  Empresa: cv => combo(cv, S.Empresa, DATOS.dias, {
-    marcas: (s, l) => [{ i: 0, text: money(s[0]), pos: 'left' }, { i: pico(s), text: money(s[pico(s)]), pos: 'above' }, { i: l, text: money(s[l]), pos: 'right' }] }),
-  Noviembre: cv => combo(cv, S.Noviembre, DIAS_NOV, {
+  Empresa: cv => flujo(cv, S.Empresa, DATOS.dias, {
+    marcas: (s, l) => [{ i: 0, text: money(s[0]), pos: 'below' }, { i: pico(s), text: money(s[pico(s)]), pos: 'above' }, { i: l, text: money(s[l]), pos: 'right' }] }),
+  Noviembre: cv => flujo(cv, S.Noviembre, DIAS_NOV, {
     marcas: (s, l) => [{ i: pico(s), text: money(s[pico(s)]), pos: 'above' }, { i: l, text: money(s[l]), pos: 'right' }] }),
-  cierre: cv => combo(cv, S.Noviembre, DIAS_NOV, {
-    marcas: (s, l) => [{ i: l, text: money(s[l]), pos: 'right' }] }),
+  NoviembreBarras: cv => barrasEmpresa(cv, S.Noviembre, DIAS_NOV),
+  cierre: cv => flujo(cv, S.Noviembre, DIAS_NOV, {
+    marcas: (s, l) => [{ i: pico(s), text: money(s[pico(s)]), pos: 'above' }, { i: l, text: money(s[l]), pos: 'right' }] }),
 };
 const charts = new Map();
-function crearGraficas(slide) {
+// Crea (o vuelve a animar) las gráficas visibles de un contenedor.
+async function animarGraficas(root, { soloCrear = false } = {}) {
   if (!window.Chart) return;
-  Chart.defaults.font.family = FONT;
-  slide.querySelectorAll('canvas[data-chart]').forEach(cv => {
-    if (!charts.has(cv)) charts.set(cv, CREADORES[cv.dataset.chart](cv));
+  await fuentes;
+  Chart.defaults.font.family = BODY;
+  root.querySelectorAll('canvas[data-chart]').forEach(cv => {
+    if (cv.closest('.fragment:not(.visible)') && !window.SIN_ANIM) return; // se anima al revelarse
+    let ch = charts.get(cv);
+    if (!ch) { ch = CREADORES[cv.dataset.chart](cv); charts.set(cv, ch); if (soloCrear) return; }
+    if (soloCrear) return;
+    if (ch.$barrido) barrer(ch);
+    else if (!sinAnim()) { ch.reset(); ch.update(); }
   });
 }
 let resizeT;
@@ -775,7 +1032,8 @@ addEventListener('resize', () => {
   resizeT = setTimeout(() => {
     const vivos = [...charts.keys()];
     charts.forEach(c => c.destroy()); charts.clear();
-    vivos.forEach(cv => charts.set(cv, CREADORES[cv.dataset.chart](cv)));
+    vivos.forEach(cv => { const ch = CREADORES[cv.dataset.chart](cv); ch.$prog = 1; ch.draw(); charts.set(cv, ch); });
+    moverIndicador();
   }, 150);
 });
 
@@ -785,44 +1043,58 @@ const esSub = i => slides[i] && slides[i].hasAttribute('data-sub');
 const principales = slides.map((_, i) => i).filter(i => !esSub(i));
 let cur = 0;
 
-// Pie con el avance por sección y el número de diapositiva.
-const SECCIONES = ['Arquitectura', 'Demo en vivo', 'Validación'];
-slides.forEach((s, i) => {
-  if (!s.dataset.sec) return;
-  const foot = document.createElement('div');
-  foot.className = 'foot';
-  const sec = +s.dataset.sec;
+const foot = document.getElementById('foot'), ind = document.getElementById('ind'), secs = document.getElementById('secs');
+function moverIndicador() {
+  const s = slides[cur], sec = s.dataset.sec;
+  foot.classList.toggle('off', !sec);
+  secs.querySelectorAll('span').forEach(sp => sp.classList.toggle('on', sp.dataset.s === sec));
+  const on = secs.querySelector(`span[data-s="${sec}"]`);
+  if (on) ind.style.transform = `translateX(${on.offsetLeft}px) scaleX(${on.offsetWidth / 100})`;
   let num;
-  if (esSub(i)) {
-    let p = i; while (esSub(p)) p--;
+  if (esSub(cur)) {
+    let p = cur; while (esSub(p)) p--;
     let n = 0, j = p + 1; while (esSub(j)) { n++; j++; }
-    num = `Respaldo ${i - p} / ${n}`;
+    num = `${s.dataset.case ? s.dataset.case + ' · ' : ''}Respaldo ${cur - p} de ${n}`;
   } else {
-    num = `${principales.indexOf(i) + 1} / ${principales.length}`;
+    num = `${principales.indexOf(cur) + 1} / ${principales.length}`;
   }
-  foot.innerHTML = `<div class="secs">${SECCIONES.map((t, j) => `<span class="${j + 1 === sec ? 'on' : ''}">${t}</span>`).join('')}</div><span class="n">${num}</span>`;
-  s.appendChild(foot);
-});
+  document.getElementById('footn').textContent = num;
+}
 
 const frags = i => [...slides[i].querySelectorAll('.fragment')];
-function ir(i, { atras = false } = {}) {
+function ir(i, { atras = false, eje = 'x', primera = false } = {}) {
   i = Math.max(0, Math.min(slides.length - 1, i));
+  if (i === cur && !primera) return;
+  const prev = slides[cur], next = slides[i];
+  if (!primera && !sinAnim()) {
+    const d = atras ? -1 : 1, T = eje === 'y' ? 'translateY' : 'translateX';
+    next.style.transition = 'none';
+    next.style.transform = `${T}(${d * 4}cqw)`;
+    void next.offsetWidth;
+    next.style.transition = '';
+    prev.style.transform = `${T}(${-d * 2.5}cqw)`;
+    setTimeout(() => { if (!prev.classList.contains('active')) prev.style.transform = ''; }, 480);
+  }
   slides.forEach((s, j) => s.classList.toggle('active', j === i));
+  next.style.transform = '';
   frags(i).forEach(f => f.classList.toggle('visible', atras));
   cur = i;
   history.replaceState(null, '', '#' + (i + 1));
-  crearGraficas(slides[i]);
+  moverIndicador();
+  animarGraficas(next);
+  if (!atras) contables(next).filter(el => !el.closest('.fragment')).forEach(contar);
   document.getElementById('counter').textContent = `${i + 1} / ${slides.length}`;
   if (i > 0) iniciarCrono();
   pintarNotas();
 }
-// data-with-next: el fragmento aparece junto con el siguiente (p. ej. la flecha con su capa).
+// data-with-next: el fragmento aparece junto con el siguiente (la flecha con su capa).
 function revelar() {
   const pend = frags(cur).filter(f => !f.classList.contains('visible'));
   if (!pend.length) return false;
-  let k = 0;
-  pend[k].classList.add('visible');
-  while (pend[k].hasAttribute('data-with-next') && pend[k + 1]) pend[++k].classList.add('visible');
+  const lote = [pend[0]];
+  let j = 0;
+  while (pend[j].hasAttribute('data-with-next') && pend[j + 1]) lote.push(pend[++j]);
+  lote.forEach(f => { f.classList.add('visible'); animarGraficas(f); contables(f).forEach(contar); });
   return true;
 }
 function ocultar() {
@@ -839,10 +1111,10 @@ function anterior() {
   while (j > 0 && esSub(j)) j--;
   if (j >= 0 && j !== cur) ir(j, { atras: true });
 }
-function abajo() { if (esSub(cur + 1)) ir(cur + 1); }
-function arriba() { if (esSub(cur)) ir(cur - 1, { atras: true }); }
-function lineal() { if (revelar()) return; if (cur + 1 < slides.length) ir(cur + 1); }
-function linealAtras() { if (ocultar()) return; if (cur > 0) ir(cur - 1, { atras: true }); }
+function abajo() { if (esSub(cur + 1)) ir(cur + 1, { eje: 'y' }); }
+function arriba() { if (esSub(cur)) ir(cur - 1, { atras: true, eje: 'y' }); }
+function lineal() { if (revelar()) return; if (cur + 1 < slides.length) ir(cur + 1, { eje: esSub(cur + 1) ? 'y' : 'x' }); }
+function linealAtras() { if (ocultar()) return; if (cur > 0) ir(cur - 1, { atras: true, eje: esSub(cur) ? 'y' : 'x' }); }
 
 document.getElementById('nextBtn').addEventListener('click', siguiente);
 document.getElementById('prevBtn').addEventListener('click', anterior);
@@ -855,10 +1127,10 @@ document.addEventListener('keydown', e => {
   else if (key === 'ArrowDown') { e.preventDefault(); abajo(); }
   else if (key === 'ArrowUp') { e.preventDefault(); arriba(); }
   else if (key === ' ') { e.preventDefault(); e.shiftKey ? linealAtras() : lineal(); }
-  else if (key === 'Home') ir(0);
+  else if (key === 'Home') ir(0, { atras: true });
   else if (key === 'End') ir(slides.length - 1);
   else if (/^\d$/.test(key)) { numBuf += key; clearTimeout(numT); numT = setTimeout(() => (numBuf = ''), 1500); }
-  else if (key === 'Enter' && numBuf) { ir(parseInt(numBuf, 10) - 1); numBuf = ''; }
+  else if (key === 'Enter' && numBuf) { const n = parseInt(numBuf, 10) - 1; ir(n, { atras: n < cur }); numBuf = ''; }
   else if (key === 'n' || key === 'N') document.body.classList.toggle('show-notes');
   else if (key === 'r' || key === 'R') reiniciarCrono();
   else if (key === 'f' || key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
@@ -906,10 +1178,41 @@ function pintarNotas() {
   pintarCrono();
 }
 
-/* ---------- Impresión: todas las gráficas y fragmentos visibles ---------- */
-addEventListener('beforeprint', () => { slides.forEach(crearGraficas); charts.forEach(c => c.resize()); });
+/* ---------- Impresión / PDF: pie dentro de cada diapositiva y todo en su estado final ---------- */
+slides.forEach((s, i) => {
+  if (!s.dataset.sec) return;
+  const f = foot.cloneNode(true);
+  f.removeAttribute('id'); f.classList.remove('off'); f.classList.add('foot-print');
+  f.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  f.querySelectorAll('.secs span').forEach(sp => sp.classList.toggle('on', sp.dataset.s === s.dataset.sec));
+  f.querySelector('.ind').remove();
+  let num;
+  if (esSub(i)) { let p = i; while (esSub(p)) p--; let n = 0, j = p + 1; while (esSub(j)) { n++; j++; } num = `${s.dataset.case ? s.dataset.case + ' · ' : ''}Respaldo ${i - p} de ${n}`; }
+  else num = `${principales.indexOf(i) + 1} / ${principales.length}`;
+  f.querySelector('.n').textContent = num;
+  s.appendChild(f);
+});
+// Al imprimir, cada gráfica se fija como imagen PNG transparente (Chromium imprime los lienzos con fondo blanco).
+function congelarGraficas() {
+  charts.forEach((ch, cv) => {
+    if (cv.nextElementSibling && cv.nextElementSibling.classList.contains('snap')) return;
+    ch.$prog = 1; ch.draw();
+    const img = new Image();
+    img.className = 'snap'; img.alt = cv.getAttribute('aria-label') || '';
+    img.src = cv.toDataURL('image/png');
+    cv.after(img); cv.style.display = 'none';
+  });
+}
+function descongelarGraficas() {
+  document.querySelectorAll('img.snap').forEach(img => { img.previousElementSibling.style.display = ''; img.remove(); });
+}
+addEventListener('beforeprint', () => {
+  window.SIN_ANIM = true;
+  Promise.all(slides.map(s => animarGraficas(s))).then(congelarGraficas);
+});
+addEventListener('afterprint', () => { descongelarGraficas(); window.SIN_ANIM = false; });
 
-ir((parseInt(location.hash.slice(1), 10) || 1) - 1);
+ir((parseInt(location.hash.slice(1), 10) || 1) - 1, { primera: true });
 </script>
 </body>
 </html>
