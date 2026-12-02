@@ -1,0 +1,3 @@
+.finmetrics-shell { --rail-width: 14rem; }
+.finmetrics-shell[data-collapsed="true"] { --rail-width: 4.25rem; }
+.finmetrics-sidebar { width: var(--rail-width); }

@@ -119,7 +119,7 @@ function NewAccountForm({ ctx, onCreated, onClose }: { ctx: AdminContext; onCrea
         </Field>
         <FormError message={error} />
         <Button type="submit" disabled={pending} className={PRIMARY}>
-          {pending && <Loader2 className="animate-spin" />}
+          {pending && <Loader2 className="motion-safe:animate-spin" />}
           Guardar
         </Button>
       </form>

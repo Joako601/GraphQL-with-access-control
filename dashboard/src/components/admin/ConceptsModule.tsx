@@ -68,7 +68,7 @@ function NewConceptForm({ ctx, onCreated, onClose }: { ctx: AdminContext; onCrea
       </Field>
       <FormError message={error} />
       <Button type="submit" disabled={pending} className={cn(PRIMARY, 'w-full')}>
-        {pending && <Loader2 className="animate-spin" />}
+        {pending && <Loader2 className="motion-safe:animate-spin" />}
         Guardar
       </Button>
     </form>
@@ -223,7 +223,7 @@ function AccountConceptsEditor({ ctx, account, catalog, canWrite }: {
           </Field>
           <FormError message={assign.error} />
           <Button type="submit" disabled={assign.pending} className={PRIMARY}>
-            {assign.pending && <Loader2 className="animate-spin" />}
+            {assign.pending && <Loader2 className="motion-safe:animate-spin" />}
             Asignar concepto
           </Button>
         </form>

@@ -1,28 +1,25 @@
 import { useCallback, useState } from 'react'
-import { CalendarOff } from 'lucide-react'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { DashboardHeader } from '@/components/dashboard/DashboardHeader'
-import { KpiCards } from '@/components/dashboard/KpiCards'
 import { PeriodControls } from '@/components/dashboard/PeriodControls'
 import { periodLabel } from '@/components/dashboard/periodLabel'
-import { RiskPanel } from '@/components/dashboard/RiskPanel'
-import { AccessDenied, RequestError } from '@/components/dashboard/States'
-import { useApiQuery, useFreshQuery, type QueryState } from '@/hooks/useApiQuery'
+import { useApiQuery, useFreshQuery } from '@/hooks/useApiQuery'
 import { useDashboardData } from '@/hooks/useDashboardData'
 import { fetchAccounts } from '@/lib/admin'
 import { companyIdFromToken, type GeneralBalance } from '@/lib/api'
-import { formatMoney, isNegative } from '@/lib/format'
+import { formatMoney } from '@/lib/format'
 import type { Period, PeriodQuery } from '@/lib/period'
-import { routeHref, type ChartsView } from '@/lib/route'
+import type { ChartsView } from '@/lib/route'
 import {
-  daysWithMovements, fetchAccountSeries, fetchCompanySeries, sameAmount, sortAccounts, sumDecimals, type FinancialSeries,
+  fetchAccountSeries, sameAmount, sortAccounts, sumDecimals, type FinancialSeries,
 } from '@/lib/series'
 import type { Session } from '@/lib/session'
 import { cn } from '@/lib/utils'
 import { AccountComparisonChart } from './AccountComparisonChart'
-import { ChartCard, ChartSkeleton, MatchCheck } from './ChartParts'
+import { ChartCard, ChartSkeleton, EmptySeriesNote, MatchCheck, SeriesError } from './ChartParts'
+import { CompanyView } from './CompanyView'
+import type { CompanyChartMode } from './CompanyFinancialChart'
 import { FinancialSeriesChart } from './FinancialSeriesChart'
 
 interface ChartsPageProps {
@@ -34,25 +31,6 @@ interface ChartsPageProps {
   onUnauthenticated: () => void
 }
 
-const VIEWS: { view: ChartsView; label: string }[] = [
-  { view: 'cuenta', label: 'Por cuenta' },
-  { view: 'empresa', label: 'Empresa' },
-]
-
-function ViewTabs({ current }: { current: ChartsView }) {
-  return (
-    <nav aria-label="Vistas de gráficas" className="flex gap-2">
-      {VIEWS.map(({ view, label }) => (
-        <a key={view} href={routeHref({ section: 'graficas', view })} aria-current={view === current ? 'page' : undefined}
-          className={cn('rounded-full border px-4 py-1.5 text-sm transition-colors',
-            view === current ? 'border-white/20 bg-white text-black' : 'border-white/10 text-muted-foreground hover:text-foreground')}>
-          {label}
-        </a>
-      ))}
-    </nav>
-  )
-}
-
 /** Resumen numérico de la serie, con los mismos textos Decimal del API. */
 function SeriesSummary({ series, inRed }: { series: FinancialSeries; inRed: boolean }) {
   return (
@@ -62,28 +40,10 @@ function SeriesSummary({ series, inRed }: { series: FinancialSeries; inRed: bool
         <b className={cn('tabular-nums', inRed ? 'text-red-400' : 'text-foreground')}>{formatMoney(series.closingBalance)} MXN</b>
       </span>
       {inRed
-        ? <Badge variant="destructive" className="h-7 rounded-full px-3 text-sm">▼ Terminó en números rojos</Badge>
-        : <Badge className="h-7 rounded-full bg-success/15 px-3 text-sm text-success">Sin números rojos al cierre</Badge>}
+        ? <Badge variant="destructive" className="rounded-sm">Terminó en números rojos</Badge>
+        : <Badge className="rounded-sm bg-success/15 text-success">Sin números rojos al cierre</Badge>}
     </div>
   )
-}
-
-function EmptySeriesNote({ series }: { series: FinancialSeries }) {
-  if (daysWithMovements(series.points) > 0) return null
-  return (
-    <Alert>
-      <CalendarOff />
-      <AlertTitle>Sin movimientos en el período</AlertTitle>
-      <AlertDescription>
-        Cada día aparece con ingresos y egresos en 0.00; el saldo se conserva en {formatMoney(series.closingBalance)} MXN.
-      </AlertDescription>
-    </Alert>
-  )
-}
-
-function SeriesError({ state, onRetry }: { state: QueryState<unknown>; onRetry: () => void }) {
-  if (state.status !== 'error') return null
-  return state.error.code === 'FORBIDDEN' ? <AccessDenied /> : <RequestError error={state.error} onRetry={onRetry} />
 }
 
 // ---------------- Vista «Por cuenta» (3.1) ----------------
@@ -130,7 +90,7 @@ function AccountView({ token, query, balance, onUnauthenticated }: {
       <Label htmlFor="accountId" className="text-muted-foreground">Cuenta</Label>
       <select id="accountId" value={account?.id ?? ''} onChange={(e) => setSelected(e.target.value)}
         disabled={options.length === 0}
-        className="h-10 min-w-52 rounded-full border border-input bg-transparent px-4 text-sm [color-scheme:dark]">
+        className="h-9 min-w-52 rounded-md border border-input bg-card px-3 text-sm [color-scheme:dark]">
         {options.map((a) => (
           <option key={a.id} value={a.id}>{a.name}{a.isActive ? '' : ' (inactiva)'}</option>
         ))}
@@ -170,53 +130,10 @@ function AccountView({ token, query, balance, onUnauthenticated }: {
   )
 }
 
-// ---------------- Vista «Empresa» (3.2) ----------------
-
-function CompanyView({ token, query, balance, onUnauthenticated }: {
-  token: string; query: PeriodQuery; balance: GeneralBalance; onUnauthenticated: () => void
-}) {
-  const fetcher = useCallback(() => fetchCompanySeries(token, query.period), [token, query])
-  const { state: series, reload } = useFreshQuery(fetcher, onUnauthenticated)
-  const period = periodLabel(balance.fromDate, balance.toDate)
-
-  let body
-  if (series.status === 'loading') body = <ChartSkeleton />
-  else if (series.status === 'error') body = <SeriesError state={series} onRetry={reload} />
-  else {
-    const s = series.data
-    const last = s.points.at(-1)?.balance ?? s.openingBalance
-    body = (
-      <>
-        <SeriesSummary series={s} inRed={isNegative(s.closingBalance)} />
-        <EmptySeriesNote series={s} />
-        <FinancialSeriesChart points={s.points} />
-        <MatchCheck ok={sameAmount(s.openingBalance, balance.openingBalance) && sameAmount(last, balance.closingBalance)}>
-          La línea parte de generalBalance.openingBalance (<b className="tabular-nums text-foreground">{formatMoney(balance.openingBalance)}</b>)
-          y su último punto (<b className="tabular-nums text-foreground">{formatMoney(last)}</b>) es
-          generalBalance.closingBalance (<b className="tabular-nums text-foreground">{formatMoney(balance.closingBalance)}</b>).
-        </MatchCheck>
-      </>
-    )
-  }
-
-  return (
-    <div className="space-y-6">
-      <section aria-labelledby="kpi-title" className="space-y-3">
-        <h2 id="kpi-title" className="text-sm text-muted-foreground">Indicadores generales · MXN · {period}</h2>
-        <KpiCards data={balance} />
-      </section>
-      <RiskPanel data={balance} period={period} />
-      <ChartCard title="¿Cómo se comportó la empresa en conjunto?"
-        description={<>Ingresos y egresos diarios de todas las cuentas y saldo general acumulado · MXN · {period}</>}>
-        {body}
-      </ChartCard>
-    </div>
-  )
-}
-
 export function ChartsPage({ session, view, query, onApplyPeriod, onLogout, onUnauthenticated }: ChartsPageProps) {
   const { companyName, balance, retry } = useDashboardData(session.token, query, onUnauthenticated)
-  const title = `Gráficas · ${VIEWS.find((v) => v.view === view)?.label}`
+  const [companyMode, setCompanyMode] = useState<CompanyChartMode>('all')
+  const title = view === 'empresa' ? 'Gráficas de empresa' : 'Gráficas por cuenta'
 
   let content
   if (balance.status === 'loading') content = <div className="space-y-6"><ChartSkeleton /><ChartSkeleton height={300} /></div>
@@ -224,14 +141,14 @@ export function ChartsPage({ session, view, query, onApplyPeriod, onLogout, onUn
   else if (view === 'cuenta') {
     content = <AccountView token={session.token} query={query} balance={balance.data} onUnauthenticated={onUnauthenticated} />
   } else {
-    content = <CompanyView token={session.token} query={query} balance={balance.data} onUnauthenticated={onUnauthenticated} />
+    content = <CompanyView token={session.token} query={query} balance={balance.data}
+      mode={companyMode} onModeChange={setCompanyMode} onUnauthenticated={onUnauthenticated} />
   }
 
   return (
     <>
-      <DashboardHeader title={title} companyName={companyName} balance={balance} onLogout={onLogout} />
-      <ViewTabs current={view} />
-      <PeriodControls value={query.period} loading={balance.status === 'loading'} onSubmit={onApplyPeriod} />
+      <DashboardHeader pageHeading={title} companyName={companyName} onLogout={onLogout} />
+      <PeriodControls value={query.period} status={balance.status} onSubmit={onApplyPeriod} />
       {content}
     </>
   )

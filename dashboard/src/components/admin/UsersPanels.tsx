@@ -55,7 +55,7 @@ export function DeactivateConfirm({ user, ctx, onDone, onCancel }: {
       </p>
       <div className="flex gap-2">
         <Button size="sm" variant="destructive" className="rounded-full" disabled={pending} onClick={() => void confirm()}>
-          {pending && <Loader2 className="animate-spin" />}
+          {pending && <Loader2 className="motion-safe:animate-spin" />}
           Confirmar desactivación
         </Button>
         <Button size="sm" variant="ghost" className="rounded-full" disabled={pending} onClick={onCancel}>Cancelar</Button>
@@ -102,7 +102,7 @@ export function NewUserForm({ ctx, onCreated, onClose }: { ctx: AdminContext; on
         </div>
         <FormError message={error} />
         <Button type="submit" disabled={pending} className={PRIMARY}>
-          {pending && <Loader2 className="animate-spin" />}
+          {pending && <Loader2 className="motion-safe:animate-spin" />}
           Guardar
         </Button>
       </form>

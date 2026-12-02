@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { CircleAlert, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleDashed, Eye, EyeOff } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,7 +8,7 @@ import { login } from '@/lib/api'
 import { ApiError } from '@/lib/graphql'
 import type { Session } from '@/lib/session'
 
-const PILL_INPUT = 'h-12 rounded-full border-white/10 bg-white/[0.05] px-5 text-base dark:bg-white/[0.05]'
+const FIELD = 'h-11 rounded-md border-input bg-card px-3 text-base md:text-sm focus-visible:border-primary focus-visible:ring-primary/20'
 
 function loginErrorMessage(err: unknown): string {
   // The backend messages are already user-facing Spanish ("Correo o contraseña incorrectos").
@@ -35,23 +35,24 @@ export function LoginForm({ onLogin }: { onLogin: (session: Session) => void }) 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5" aria-busy={submitting}>
       <div className="space-y-2">
-        <Label htmlFor="email" className="sr-only">Correo electrónico</Label>
-        <Input id="email" type="email" autoComplete="email" required placeholder="Correo electrónico"
-          value={email} onChange={(e) => setEmail(e.target.value)} className={PILL_INPUT} />
+        <Label htmlFor="email">Correo electrónico</Label>
+        <Input id="email" type="email" autoComplete="email" required placeholder="nombre@empresa.com"
+          value={email} onChange={(e) => setEmail(e.target.value)} className={FIELD} />
       </div>
-      <div className="relative">
-        <Label htmlFor="password" className="sr-only">Contraseña</Label>
-        <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required
-          placeholder="Contraseña" value={password} onChange={(e) => setPassword(e.target.value)}
-          className={`${PILL_INPUT} pr-12`} />
-        <Button type="button" variant="ghost" size="icon"
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full text-muted-foreground"
-          aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          onClick={() => setShowPassword((v) => !v)}>
-          {showPassword ? <EyeOff /> : <Eye />}
-        </Button>
+      <div className="space-y-2">
+        <Label htmlFor="password">Contraseña</Label>
+        <div className="relative">
+          <Input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required
+            value={password} onChange={(e) => setPassword(e.target.value)} className={`${FIELD} pr-12`} />
+          <Button type="button" variant="ghost" size="icon"
+            className="absolute right-0 top-1/2 size-11 -translate-y-1/2 rounded-md text-muted-foreground"
+            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            onClick={() => setShowPassword((v) => !v)}>
+            {showPassword ? <EyeOff /> : <Eye />}
+          </Button>
+        </div>
       </div>
 
       {error && (
@@ -62,9 +63,9 @@ export function LoginForm({ onLogin }: { onLogin: (session: Session) => void }) 
       )}
 
       <Button type="submit" disabled={submitting}
-        className="mt-6 h-12 w-full rounded-full bg-white text-base text-black hover:bg-white/90">
-        {submitting && <Loader2 className="animate-spin" />}
-        {submitting ? 'Ingresando…' : 'Continuar'}
+        className="h-11 w-full justify-between rounded-md px-3">
+        {submitting ? 'Ingresando…' : 'Entrar'}
+        {submitting ? <CircleDashed aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
       </Button>
     </form>
   )

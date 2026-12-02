@@ -1,0 +1,16 @@
+.login-brand-panel {
+  background:
+    radial-gradient(ellipse at 72% 32%, #1a3e49 0%, transparent 66%),
+    #101e25;
+}
+
+.login-brand-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgb(142 214 237 / 13%) 1px, transparent 1px),
+    linear-gradient(rgb(142 214 237 / 13%) 1px, transparent 1px);
+  background-size: 3.25rem 3.25rem;
+  mask-image: radial-gradient(ellipse at 68% 50%, #000 0%, transparent 76%);
+}

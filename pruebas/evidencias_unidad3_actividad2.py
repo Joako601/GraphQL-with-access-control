@@ -49,7 +49,7 @@ class Dashboard:
         self.page.goto(DASHBOARD)
         self.page.fill("#email", equipo.correo(nombre))
         self.page.fill("#password", a6.PASSWORD)
-        self.page.get_by_role("button", name="Continuar").click()
+        self.page.get_by_role("button", name="Entrar").click()
         self.page.get_by_role("button", name="Cerrar sesión").wait_for()
 
     def ir(self, hash_, espera):

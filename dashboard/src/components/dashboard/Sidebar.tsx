@@ -1,7 +1,11 @@
-import { ChartBar, ChartLine, FolderTree, Landmark, LayoutDashboard, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { ChartBar, ChartLine, FolderTree, Landmark, LayoutDashboard, PanelLeftClose, PanelLeftOpen, ShieldCheck, Users, type LucideIcon } from 'lucide-react'
+import { BrandLogo } from '@/components/ui/BrandLogo'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { routeHref, type Route } from '@/lib/route'
 import type { SessionUser } from '@/lib/session'
 import { cn } from '@/lib/utils'
+import './sidebar.css'
 
 interface NavItem { label: string; route: Route; icon: LucideIcon; permission?: string }
 
@@ -33,18 +37,27 @@ function isCurrent(item: Route, current: Route): boolean {
   return routeHref(item) === routeHref(current)
 }
 
-function NavLink({ item, current, compact = false }: { item: NavItem; current: Route; compact?: boolean }) {
+function NavLink({ item, current, compact = false, collapsed = false }: {
+  item: NavItem; current: Route; compact?: boolean; collapsed?: boolean
+}) {
   const active = isCurrent(item.route, current)
   const Icon = item.icon
-  return (
-    <a href={routeHref(item.route)} aria-current={active ? 'page' : undefined}
-      className={cn('flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors',
-        compact && 'shrink-0 gap-2 rounded-full border border-white/10 px-3 py-1.5',
-        active ? 'bg-white/[0.08] font-medium text-foreground' : 'text-muted-foreground hover:bg-white/[0.04] hover:text-foreground')}>
-      <Icon className="size-4" />
-      {item.label}
+  const link = (
+    <a href={routeHref(item.route)} aria-current={active ? 'page' : undefined} aria-label={collapsed ? item.label : undefined}
+      className={cn('flex h-9 items-center gap-2.5 rounded-md px-2.5 text-sm whitespace-nowrap outline-offset-2 motion-safe:transition-colors',
+        compact && 'h-11 shrink-0 border border-white/10 px-2 sm:px-2.5',
+        collapsed && 'mx-auto w-9 justify-center px-0',
+        active ? 'bg-accent font-semibold text-accent-foreground' : 'text-muted-foreground hover:bg-white/[.06] hover:text-foreground')}>
+      <Icon className={cn('size-4 shrink-0', compact && 'hidden sm:block')} aria-hidden="true" />
+      {!collapsed && item.label}
     </a>
   )
+  return collapsed ? (
+    <Tooltip>
+      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={10} className="motion-reduce:animate-none">{item.label}</TooltipContent>
+    </Tooltip>
+  ) : link
 }
 
 function visibleItems(items: NavItem[], permissions: string[]) {
@@ -53,23 +66,45 @@ function visibleItems(items: NavItem[], permissions: string[]) {
 
 interface NavProps { route: Route; permissions: string[] }
 
-export function Sidebar({ user, route, permissions }: NavProps & { user: SessionUser }) {
+export function Sidebar({ user, route, permissions, collapsed, onToggle }: NavProps & {
+  user: SessionUser; collapsed: boolean; onToggle: () => void
+}) {
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
+  const label = collapsed ? 'Expandir menú lateral' : 'Contraer menú lateral'
   return (
-    <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-white/[0.06] bg-black/40 p-4 lg:flex">
-      <span className="px-3 py-2 text-sm font-medium tracking-[0.2em] text-foreground/80">INGRESOS</span>
-      <nav aria-label="Secciones" className="mt-4 space-y-5">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.title}>
-            <p className="px-3 text-xs uppercase tracking-wider text-muted-foreground">{group.title}</p>
-            <div className="mt-2 space-y-1">
-              {visibleItems(group.items, permissions).map((item) => <NavLink key={item.label} item={item} current={route} />)}
+    <aside className="finmetrics-sidebar sticky top-0 hidden h-svh shrink-0 flex-col overflow-hidden border-r border-white/10 bg-sidebar px-3 py-5 lg:flex">
+      <div className={cn('flex items-center gap-2', collapsed && 'flex-col')}>
+        <a href="#/financiero" aria-label="FinMetrics, resumen" className="rounded-sm outline-offset-2">
+          <BrandLogo markOnly={collapsed} className={cn('h-auto', collapsed ? 'w-8' : 'w-36')} />
+        </a>
+        <button type="button" onClick={onToggle} aria-label={label} title={label} aria-expanded={!collapsed}
+          aria-controls="desktop-sections"
+          className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md text-muted-foreground outline-offset-2 hover:bg-white/[.07] hover:text-foreground motion-safe:transition-[color,background-color,transform] motion-safe:active:scale-95">
+          <ToggleIcon className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      {/* React Bits Warm Tooltip. Radix shares the delay across adjacent destinations. */}
+      <TooltipProvider delayDuration={260} skipDelayDuration={360}>
+        <nav id="desktop-sections" aria-label="Secciones" className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto p-1 [scrollbar-width:none]">
+          {NAV_GROUPS.map((group) => (
+            <div key={group.title} className={cn(collapsed && 'border-b border-white/[.07] pb-3 last:border-0')}>
+              {!collapsed && <p className="mb-1 px-2.5 text-xs font-medium text-muted-foreground">{group.title}</p>}
+              <div className="space-y-0.5">
+                {visibleItems(group.items, permissions).map((item) =>
+                  <NavLink key={item.label} item={item} current={route} collapsed={collapsed} />)}
+              </div>
             </div>
-          </div>
-        ))}
-      </nav>
-      <div className="mt-auto rounded-xl border border-white/[0.06] p-3">
-        <p className="truncate text-sm font-medium">{user.name}</p>
-        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+          ))}
+        </nav>
+      </TooltipProvider>
+      <div title={user.email} className={cn('flex min-w-0 items-center gap-2 border-t border-white/10 pt-3', collapsed && 'justify-center')}>
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-md bg-accent text-xs font-semibold text-accent-foreground">
+          {user.name.trim().slice(0, 1).toUpperCase()}
+        </span>
+        {!collapsed && <div className="min-w-0">
+          <p className="truncate text-xs font-semibold">{user.name}</p>
+          <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
+        </div>}
       </div>
     </aside>
   )
@@ -77,11 +112,28 @@ export function Sidebar({ user, route, permissions }: NavProps & { user: Session
 
 /** Debajo de lg la barra lateral se oculta: el mismo menú queda arriba, en una fila desplazable. */
 export function MobileNav({ route, permissions }: NavProps) {
+  const sections = useRef<HTMLElement>(null)
+  const current = routeHref(route)
+  const count = permissions.length
+
+  useEffect(() => {
+    const nav = sections.current
+    const active = nav?.querySelector('[aria-current="page"]')
+    if (!nav?.clientWidth || !active) return
+    const bounds = nav.getBoundingClientRect()
+    const item = active.getBoundingClientRect()
+    if (item.left < bounds.left) nav.scrollLeft += item.left - bounds.left - 4
+    else if (item.right > bounds.right) nav.scrollLeft += item.right - bounds.right + 4
+  }, [current, count])
+
   return (
-    <nav aria-label="Secciones" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
-      {NAV_GROUPS.flatMap((group) => visibleItems(group.items, permissions)).map((item) => (
-        <NavLink key={item.label} item={item} current={route} compact />
-      ))}
-    </nav>
+    <div className="flex min-w-0 items-center gap-3 lg:hidden">
+      <BrandLogo markOnly className="h-auto w-8 shrink-0" />
+      <nav ref={sections} aria-label="Secciones" className="flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
+        {NAV_GROUPS.flatMap((group) => visibleItems(group.items, permissions)).map((item) => (
+          <NavLink key={item.label} item={item} current={route} compact />
+        ))}
+      </nav>
+    </div>
   )
 }

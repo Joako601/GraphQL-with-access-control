@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react'
-import { parseRoute, type Route } from '@/lib/route'
+import { parseRoute, routeHref } from '@/lib/route'
 
-export function useHashRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash))
+export function useHashRoute() {
+  const [current, setCurrent] = useState(() => ({
+    route: parseRoute(window.location.hash),
+    sectionChange: 0,
+  }))
   useEffect(() => {
-    const onChange = () => setRoute(parseRoute(window.location.hash))
+    const onChange = () => {
+      const route = parseRoute(window.location.hash)
+      setCurrent((previous) => {
+        if (routeHref(previous.route) === routeHref(route)) return previous
+        // Subviews update the route without restarting the section transition.
+        return { route, sectionChange: previous.sectionChange + Number(previous.route.section !== route.section) }
+      })
+    }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])
-  return route
+  return current
 }

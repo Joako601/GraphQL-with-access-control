@@ -9,9 +9,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { ApiError } from '@/lib/graphql'
 import { cn } from '@/lib/utils'
 
-export const CARD = 'rounded-2xl border border-white/[0.06] py-5 ring-0'
-export const FIELD = 'h-10 rounded-xl border-white/10 bg-white/[0.04] px-3 dark:bg-white/[0.04]'
-export const PRIMARY = 'h-10 rounded-full bg-white px-5 text-black hover:bg-white/90'
+export const CARD = 'rounded-lg border border-border py-4 ring-0'
+export const FIELD = 'h-9 rounded-md border-input bg-card px-3'
+export const PRIMARY = 'h-9 rounded-md px-3'
 
 /** Una pregunta por pantalla: el título y la pregunta que responde. */
 export function ModuleTitle({ title, question, action }: { title: string; question: string; action?: ReactNode }) {
@@ -30,7 +30,7 @@ export function ModuleTitle({ title, question, action }: { title: string; questi
 export function StatusBadge({ active, feminine = false }: { active: boolean; feminine?: boolean }) {
   const text = active ? (feminine ? 'Activa' : 'Activo') : (feminine ? 'Inactiva' : 'Inactivo')
   return (
-    <Badge variant="outline" className={cn('rounded-full',
+    <Badge variant="outline" className={cn('rounded-sm',
       active ? 'border-emerald-500/30 text-emerald-300' : 'border-white/15 bg-white/[0.04] text-muted-foreground')}>
       {text}
     </Badge>
@@ -48,7 +48,7 @@ export function SegmentedFilter<T extends string>({ label, options, value, onCha
       {options.map((option) => (
         <Button key={option.value} type="button" size="sm" variant="outline" aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className={cn('h-8 rounded-full px-3', value === option.value && 'border-white/40 bg-white/10 text-foreground')}>
+          className={cn('h-8 rounded-md px-3', value === option.value && 'border-border bg-accent text-accent-foreground')}>
           {option.label}
         </Button>
       ))}
@@ -76,7 +76,7 @@ export function NativeSelect({ className, ...props }: ComponentProps<'select'>) 
 export function TextArea({ className, ...props }: ComponentProps<'textarea'>) {
   return (
     <textarea {...props}
-      className={cn('min-h-20 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50', className)} />
+      className={cn('min-h-20 w-full rounded-md border border-input bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50', className)} />
   )
 }
 
@@ -112,7 +112,7 @@ export function LoadFailed({ error, onRetry }: { error: ApiError; onRetry: () =>
           {error.code === 'NETWORK' ? 'Sin conexión con el servidor' : 'No se pudo cargar la tabla'}
         </h3>
         <p className="max-w-md text-sm text-muted-foreground">{error.message}</p>
-        <Button variant="outline" onClick={onRetry} className="mt-2 h-10 rounded-full px-5">
+        <Button variant="outline" onClick={onRetry} className="mt-2 h-9 rounded-md px-3">
           <RefreshCw />
           Reintentar
         </Button>

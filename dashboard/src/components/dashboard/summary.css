@@ -1,0 +1,8 @@
+@media (prefers-reduced-motion: no-preference) {
+  .summary-bar { animation: summary-bar-enter 240ms cubic-bezier(.23, 1, .32, 1) both; }
+}
+
+@keyframes summary-bar-enter {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

@@ -1,8 +1,13 @@
 import type { ReactNode } from 'react'
 import { useSvgId } from '@/hooks/useSvgId'
-import { CircleCheck, CircleX } from 'lucide-react'
+import { CalendarOff, CircleCheck, CircleX } from 'lucide-react'
+import { AccessDenied, RequestError } from '@/components/dashboard/States'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import type { QueryState } from '@/hooks/useApiQuery'
+import { formatMoney } from '@/lib/format'
+import { daysWithMovements, type FinancialSeries } from '@/lib/series'
 import { CHART_COLORS } from './chartTheme'
 
 /** Tarjeta de una gráfica: el título es la pregunta que responde; la descripción, el período y la unidad. */
@@ -10,7 +15,7 @@ export function ChartCard({ title, description, actions, children }: {
   title: string; description: ReactNode; actions?: ReactNode; children: ReactNode
 }) {
   return (
-    <Card className="rounded-2xl border border-white/[0.06] py-5 ring-0">
+    <Card className="rounded-lg border border-white/10 bg-card py-4 ring-0">
       <CardHeader className="flex flex-wrap items-start justify-between gap-3 px-5">
         <div className="space-y-1">
           <CardTitle className="text-lg md:text-xl">{title}</CardTitle>
@@ -25,6 +30,24 @@ export function ChartCard({ title, description, actions, children }: {
 
 export function ChartSkeleton({ height = 420 }: { height?: number }) {
   return <Skeleton aria-busy="true" aria-label="Cargando gráfica" className="w-full rounded-xl" style={{ height }} />
+}
+
+export function EmptySeriesNote({ series }: { series: FinancialSeries }) {
+  if (daysWithMovements(series.points) > 0) return null
+  return (
+    <Alert>
+      <CalendarOff />
+      <AlertTitle>Sin movimientos en el período</AlertTitle>
+      <AlertDescription>
+        Cada día aparece con ingresos y egresos en 0.00; el saldo se conserva en {formatMoney(series.closingBalance)} MXN.
+      </AlertDescription>
+    </Alert>
+  )
+}
+
+export function SeriesError({ state, onRetry }: { state: QueryState<unknown>; onRetry: () => void }) {
+  if (state.status !== 'error') return null
+  return state.error.code === 'FORBIDDEN' ? <AccessDenied /> : <RequestError error={state.error} onRetry={onRetry} />
 }
 
 export type LegendKind = 'bar' | 'hatch' | 'line'
