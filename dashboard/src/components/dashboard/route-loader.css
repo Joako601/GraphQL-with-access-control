@@ -25,15 +25,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .finmetrics-route-loader {
     display: grid;
-    animation: finmetrics-route-cover 340ms cubic-bezier(.23, 1, .32, 1) both;
+    animation: finmetrics-route-cover 620ms cubic-bezier(.23, 1, .32, 1) both;
   }
 
   .finmetrics-route-loader-outline {
-    animation: finmetrics-route-draw 235ms ease-in-out both;
+    animation: finmetrics-route-draw 400ms ease-in-out both;
   }
 
   .finmetrics-route-loader-fill {
-    animation: finmetrics-route-fill 95ms ease-out 120ms both;
+    animation: finmetrics-route-fill 160ms ease-out 210ms both;
   }
 }
 
