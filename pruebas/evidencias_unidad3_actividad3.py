@@ -49,7 +49,7 @@ def open_dashboard(browser, name):
     page.goto(DASHBOARD)
     page.locator("#email").fill(correo(name))
     page.locator("#password").fill(PASSWORD)
-    page.get_by_role("button", name="Continuar").click()
+    page.get_by_role("button", name="Entrar").click()
     page.get_by_role("button", name="Cerrar sesión").wait_for()
     return page
 

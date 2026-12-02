@@ -3,7 +3,7 @@ r"""Unidad III, Actividad 4: capturas de las gráficas (G01 a G10) desde el dash
 Requiere el API, el conjunto de unidad3_actividad4_datos.py y el dashboard (npm run dev) en marcha, además de
 Playwright con Chromium (pip install playwright && playwright install chromium). Desde la raíz:
     python pruebas/evidencias_unidad3_actividad4.py
-Variables opcionales: API_URL y DASHBOARD_URL. Las capturas quedan en docs/Unidad3Actividad4/evidencias/.
+Variables opcionales: API_URL, DASHBOARD_URL y EVIDENCIAS_DIR (por defecto docs/Unidad3Actividad4/evidencias/).
 """
 import os
 import sys
@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import unidad3_actividad4_datos as d  # noqa: E402
 
 DASHBOARD = os.getenv("DASHBOARD_URL", "http://127.0.0.1:5173")
-OUT = d.ROOT / "docs" / "Unidad3Actividad4" / "evidencias"
+OUT = Path(os.environ["EVIDENCIAS_DIR"]) if "EVIDENCIAS_DIR" in os.environ else d.ROOT / "docs" / "Unidad3Actividad4" / "evidencias"
 CONTROL = ("2026-10-26", "2026-10-30")
 NOVIEMBRE = ("2026-11-01", "2026-11-30")
 VIEWPORT = {"width": 1440, "height": 1000}
@@ -30,12 +30,12 @@ def capture(page, name, locator=None):
     print(name, flush=True)
 
 
-def open_dashboard(browser, correo):
-    page = browser.new_page(viewport=VIEWPORT, locale="es-MX", device_scale_factor=1)
+def open_dashboard(browser, correo, *, viewport=VIEWPORT, reduced_motion="reduce"):
+    page = browser.new_page(viewport=viewport, reduced_motion=reduced_motion, locale="es-MX", device_scale_factor=1)
     page.goto(DASHBOARD)
     page.locator("#email").fill(correo)
     page.locator("#password").fill(d.PASSWORD)
-    page.get_by_role("button", name="Continuar").click()
+    page.get_by_role("button", name="Entrar").click()
     page.get_by_role("button", name="Cerrar sesión").wait_for()
     return page
 
@@ -46,9 +46,10 @@ def go(page, view):
 
 
 def periodo(page, desde, hasta):
+    page.get_by_role("button", name="Elegir período", exact=False).click()
     page.locator("#fromDate").fill(desde)
     page.locator("#toDate").fill(hasta)
-    page.get_by_role("button", name="Actualizar").click()
+    page.get_by_role("button", name="Aplicar período").click()
     wait_charts(page)
 
 
@@ -70,7 +71,7 @@ def tarjeta(page, titulo):
 def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = open_dashboard(browser, d.USUARIOS["Valeria"][0])
+        page = open_dashboard(browser, d.USUARIOS["Valeria"][0], reduced_motion="no-preference")
 
         # G01-G03: datos de control, vista por cuenta.
         go(page, "cuenta")
@@ -89,14 +90,32 @@ def main():
         capture(page, "g06-comparacion-26-30-oct", card)
 
         # G04: vista empresa con los datos de control.
-        go(page, "empresa")
+        page.get_by_role("navigation", name="Secciones").get_by_role("link", name="Empresa").click()
+        expect(page.locator(".finmetrics-route-loader")).to_be_hidden()
+        # Playwright's screenshot option only finishes CSS animations; Recharts also animates in JavaScript.
+        page.emulate_media(reduced_motion="reduce")
         wait_charts(page)
-        expect(tarjeta(page, "¿Cómo se comportó la empresa")).to_contain_text("(1,600.00) es")
+        company_chart = tarjeta(page, "Flujo de caja")
+        page.get_by_text("Conciliación del saldo", exact=True).click()
+        expect(page.get_by_text("Coinciden.", exact=True)).to_be_visible()
+        expect(page.get_by_text("Último punto", exact=False)).to_contain_text("1,600.00")
+        page.get_by_text("Conciliación del saldo", exact=True).click()
         capture(page, "g04-empresa-26-30-oct")
 
         # G05: cambiar el período cambia consulta, etiquetas, indicadores y gráficas.
+        company_chart.get_by_role("button", name="Saldo", exact=True).click()
+        expect(company_chart.locator(".recharts-area-area")).to_be_visible()
+        expect(company_chart.get_by_role("group", name="Saldo acumulado por día", exact=False)).to_be_visible()
+        expect(company_chart.get_by_text("Ingresos diarios (MXN)", exact=True)).to_have_count(0)
         periodo(page, *NOVIEMBRE)
+        expect(company_chart.get_by_role("button", name="Saldo", pressed=True)).to_be_visible()
         expect(page.get_by_text("1 nov 2026 – 30 nov 2026").first).to_be_visible()
+        company_chart.get_by_role("button", name="Movimientos").click()
+        expect(company_chart.locator(".recharts-bar-rectangle").first).to_be_visible()
+        expect(company_chart.get_by_role("group", name="Ingresos y egresos por día", exact=False)).to_be_visible()
+        expect(company_chart.get_by_text("Saldo acumulado (MXN)", exact=True)).to_have_count(0)
+        company_chart.get_by_role("button", name="Todo").click()
+        expect(company_chart.get_by_role("group", name="Ingresos, egresos y saldo acumulado por día", exact=False)).to_be_visible()
         capture(page, "g05-empresa-noviembre")
 
         go(page, "cuenta")
@@ -136,7 +155,7 @@ def main():
         # Tooltip con dos decimales en la gráfica global.
         go(page, "empresa")
         wait_charts(page)
-        chart = tarjeta(page, "¿Cómo se comportó la empresa")
+        chart = tarjeta(page, "Flujo de caja")
         chart.locator(".recharts-bar-rectangle").nth(3).hover()
         capture(page, "tooltip-empresa", chart)
         page.context.close()
@@ -145,9 +164,21 @@ def main():
         pedro = open_dashboard(browser, d.USUARIOS["Pedro"][0])
         go(pedro, "empresa")
         wait_charts(pedro)
-        expect(tarjeta(pedro, "¿Cómo se comportó la empresa")).to_contain_text("22,305.80")
+        expect(pedro.get_by_role("region", name="Indicadores generales")).to_contain_text("22,305.80")
         capture(pedro, "g07-consulta-ve-graficas")
         pedro.context.close()
+
+        # En móvil, el gráfico y sus controles caben sin reproducir la transición de entrada.
+        mobile = open_dashboard(browser, d.USUARIOS["Valeria"][0],
+                                viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+        go(mobile, "empresa")
+        wait_charts(mobile)
+        expect(mobile.locator(".finmetrics-route-loader")).to_be_hidden()
+        mobile.get_by_role("button", name="Saldo", exact=True).click()
+        expect(mobile.get_by_role("group", name="Saldo acumulado por día", exact=False)).to_be_visible()
+        assert mobile.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+        capture(mobile, "empresa-movil-saldo")
+        mobile.context.close()
 
         # G08: token alterado en la sesión -> vuelve al login sin mostrar datos.
         page = open_dashboard(browser, d.USUARIOS["Valeria"][0])
@@ -162,7 +193,6 @@ def main():
         expect(page.get_by_text("22,305.80")).to_have_count(0)
         capture(page, "g08-token-invalido")
         browser.close()
-
 
 if __name__ == "__main__":
     main()

@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { ApiError } from '@/lib/graphql'
 
-const CARD = 'rounded-2xl border border-white/[0.06] py-5 ring-0'
+const CARD = 'rounded-lg border border-white/10 py-5 ring-0'
 
 /** FORBIDDEN: explain the missing permissions and show no numbers at all (not even zeros). */
 export function AccessDenied() {
@@ -41,7 +41,7 @@ export function RequestError({ error, onRetry }: { error: ApiError; onRetry: () 
         <Icon className="size-10 text-muted-foreground" />
         <h2 className="text-xl font-semibold">{isNetwork ? 'Sin conexión con el servidor' : 'Ocurrió un error'}</h2>
         <p className="max-w-md text-muted-foreground">{error.message}</p>
-        <Button variant="outline" onClick={onRetry} className="mt-2 h-10 rounded-full px-5">
+        <Button variant="outline" onClick={onRetry} className="mt-2 h-9 rounded-md px-4">
           <RefreshCw />
           Reintentar
         </Button>
@@ -62,12 +62,9 @@ export function NoMovementsNote({ period }: { period: string }) {
 
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Cargando indicadores">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-36 rounded-2xl" />)}
-      </div>
-      <Skeleton className="h-28 rounded-2xl" />
-      <Skeleton className="h-64 rounded-2xl" />
+    <div className="space-y-4" aria-busy="true" aria-label="Cargando indicadores">
+      <Skeleton className="h-24 rounded-lg" />
+      <Skeleton className="h-64 rounded-lg" />
     </div>
   )
 }

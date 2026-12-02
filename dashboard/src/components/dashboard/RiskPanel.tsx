@@ -1,49 +1,38 @@
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import type { GeneralBalance } from '@/lib/api'
 import { cn } from '@/lib/utils'
-
-const PILL = 'h-7 rounded-full px-3 text-sm'
-
-export function RiskPanel({ data, period }: { data: GeneralBalance; period: string }) {
-  // Names come from the same response; the count itself is the server's accountsInRed.
+import { Money } from './Money'
+export function RiskPanel({ data }: { data: GeneralBalance }) {
   const redAccounts = data.accounts.filter((account) => account.isInRed)
   const Icon = data.isInRed || data.accountsInRed > 0 ? ShieldAlert : ShieldCheck
-
   return (
-    <Card className="rounded-2xl border border-white/[0.06] py-5 ring-0">
-      <CardHeader className="px-5">
-        <CardTitle className="flex items-center gap-2">
-          <Icon className="size-4" />
-          Estado de riesgo
-        </CardTitle>
-        <CardDescription>Saldos finales negativos al cierre del período {period}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5 px-5 md:flex-row md:items-center">
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">¿General en rojo?</span>
-          {data.isInRed ? (
-            <Badge variant="destructive" className={PILL}>Sí</Badge>
-          ) : (
-            <Badge className={cn(PILL, 'bg-success/15 text-success')}>No</Badge>
-          )}
-        </div>
-        <Separator orientation="vertical" className="hidden h-8 md:block" />
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">Cuentas en rojo:</span>
-          <span className={cn('text-2xl font-semibold tabular-nums', data.accountsInRed > 0 && 'text-red-400')}>
-            {data.accountsInRed}
-          </span>
-          {redAccounts.length === 0 && <span className="text-sm text-muted-foreground">Ninguna</span>}
-          {redAccounts.map((account) => (
-            <Badge key={account.accountId} variant="destructive" className={PILL}>
-              {account.accountName}
-            </Badge>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+    <section className="min-w-0 space-y-3 p-4">
+      <h2 className="flex items-center gap-2 text-sm font-semibold">
+        <Icon className={cn('size-4', data.isInRed || data.accountsInRed > 0 ? 'text-[#ffa3af]' : 'text-[#83e9a0]')} aria-hidden="true" />
+        Riesgo al cierre
+      </h2>
+      <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-[#b8b7c7]">
+        Saldo general
+        <span className={cn('rounded-md px-2 py-1 text-xs font-medium',
+          data.isInRed ? 'bg-[#ff8ca1]/10 text-[#ff9caa]' : 'bg-[#5de6bc]/10 text-[#83e9c7]')}>
+          {data.isInRed ? 'En rojo' : 'Sin saldo negativo'}
+        </span>
+      </p>
+      <div className="border-t border-white/[.09] pt-3">
+        <p className="flex justify-between gap-2 text-sm text-[#b8b7c7]">
+          Cuentas en rojo <strong className="tabular-nums text-foreground">{data.accountsInRed}</strong>
+        </p>
+        {redAccounts.length > 0 && (
+          <ul className="mt-2 divide-y divide-white/[.07]">
+            {redAccounts.map((account) => (
+              <li key={account.accountId} className="flex flex-wrap justify-between gap-x-2 py-1.5 text-xs">
+                <span>{account.accountName}</span>
+                <Money value={account.closingBalance} className="text-[#ff9caa]" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
   )
 }

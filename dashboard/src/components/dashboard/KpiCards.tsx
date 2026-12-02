@@ -1,86 +1,51 @@
 import type { ReactNode } from 'react'
 import { Info } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { GeneralBalance } from '@/lib/api'
-import { formatDate, isNegative } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { balanceClass, profitClass } from './amountTone'
 import { Money } from './Money'
 
-interface KpiCardProps {
-  label: string
-  hint: string
-  value: string
-  valueClass?: string
-  footer: ReactNode
-}
-
-function KpiCard({ label, hint, value, valueClass, footer }: KpiCardProps) {
+function Metric({ label, hint, children, mark }: {
+  label: string; hint: string; children: ReactNode; mark?: string
+}) {
   return (
-    <Card className="gap-3 rounded-2xl border border-white/[0.06] py-5 ring-0">
-      <CardHeader className="px-5">
-        <CardTitle className="flex items-center gap-1.5 text-sm font-normal text-muted-foreground">
-          {label}
-          <Tooltip>
-            <TooltipTrigger aria-label={`Qué es ${label}`}>
-              <Info className="size-3.5" />
-            </TooltipTrigger>
-            <TooltipContent>{hint}</TooltipContent>
-          </Tooltip>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3 px-5">
-        <Money value={value} className={cn('block text-3xl font-semibold tracking-tight', valueClass)} />
-        <div className="min-h-6 text-sm text-muted-foreground">{footer}</div>
-      </CardContent>
-    </Card>
+    <div className="min-w-0">
+      <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        {mark && <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-sm', mark)} />}
+        {label}
+        <Tooltip>
+          <TooltipTrigger aria-label={`Qué es ${label}`} className="rounded-sm text-muted-foreground hover:text-foreground">
+            <Info className="size-3.5" />
+          </TooltipTrigger>
+          <TooltipContent className="motion-reduce:animate-none">{hint}</TooltipContent>
+        </Tooltip>
+      </dt>
+      <dd className="mt-1.5">{children}</dd>
+    </div>
   )
 }
 
-const POSITIVE_CHIP = 'rounded-full bg-success/15 text-success'
-
-function ProfitFooter({ profit }: { profit: string }) {
-  if (!isNegative(profit)) return <Badge className={POSITIVE_CHIP}>Ganancia en el período</Badge>
-  return (
-    <Badge variant="outline" className="rounded-full border-warning/30 text-warning">
-      Pérdida en el período
-    </Badge>
-  )
-}
-
-function ClosingFooter({ data }: { data: GeneralBalance }) {
-  if (data.isInRed) return <Badge variant="destructive" className="rounded-full">En rojo</Badge>
-  return <Badge className={POSITIVE_CHIP}>Sin números rojos</Badge>
-}
+const amount = 'block [overflow-wrap:anywhere] text-lg font-semibold tracking-tight @xl/metrics:text-xl @4xl/metrics:text-2xl'
 
 export function KpiCards({ data }: { data: GeneralBalance }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-      <KpiCard
-        label="Saldo inicial"
-        hint="openingBalance: dinero al inicio del período"
-        value={data.openingBalance}
-        valueClass={balanceClass(data.openingBalance)}
-        footer={`Al inicio del ${formatDate(data.fromDate)}`}
-      />
-      <KpiCard label="Ingresos" hint="totalIncome: entradas en el período" value={data.totalIncome} footer="Entradas del período" />
-      <KpiCard label="Egresos" hint="totalExpense: salidas en el período" value={data.totalExpense} footer="Salidas del período" />
-      <KpiCard
-        label="Profit"
-        hint="profit: ingresos − egresos del período"
-        value={data.profit}
-        valueClass={profitClass(data.profit)}
-        footer={<ProfitFooter profit={data.profit} />}
-      />
-      <KpiCard
-        label="Saldo final"
-        hint="closingBalance: saldo inicial + profit"
-        value={data.closingBalance}
-        valueClass={balanceClass(data.closingBalance)}
-        footer={<ClosingFooter data={data} />}
-      />
+    <div className="@container/metrics">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-4 border-y border-border py-3 @2xl/metrics:grid-cols-[1.3fr_1fr_1fr_1fr] @2xl/metrics:items-start @2xl/metrics:py-4">
+        <Metric label="Saldo final" hint="Saldo inicial más el resultado neto.">
+          <Money value={data.closingBalance} className={cn(amount, balanceClass(data.closingBalance))} />
+          <span className="mt-1 block text-xs text-muted-foreground">Saldo inicial <Money value={data.openingBalance} className="font-medium text-foreground" /></span>
+        </Metric>
+        <Metric label="Ingresos" hint="Entradas registradas en el período." mark="bg-chart-income">
+          <Money value={data.totalIncome} className={amount} />
+        </Metric>
+        <Metric label="Egresos" hint="Salidas registradas en el período." mark="bg-chart-expense">
+          <Money value={data.totalExpense} className={amount} />
+        </Metric>
+        <Metric label="Resultado neto" hint="Ingresos menos egresos.">
+          <Money value={data.profit} className={cn(amount, profitClass(data.profit))} />
+        </Metric>
+      </dl>
     </div>
   )
 }
