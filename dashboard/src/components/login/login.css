@@ -4,13 +4,13 @@
     #101e25;
 }
 
-.login-brand-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(90deg, rgb(142 214 237 / 13%) 1px, transparent 1px),
-    linear-gradient(rgb(142 214 237 / 13%) 1px, transparent 1px);
-  background-size: 3.25rem 3.25rem;
-  mask-image: radial-gradient(ellipse at 68% 50%, #000 0%, transparent 76%);
+.login-flux-lines {
+  opacity: 0.83;
+  mask-image: linear-gradient(140deg, #000 8%, rgb(0 0 0 / 55%) 49%, #000 90%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .login-submit-arrow { transition: translate 160ms cubic-bezier(.23, 1, .32, 1); }
+
+  .login-submit:is(:hover, :focus-visible) .login-submit-arrow { translate: 3px; }
 }

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { ChartsPage } from '@/components/charts/ChartsPage'
 import { DashboardPage } from '@/components/dashboard/DashboardPage'
 import { RouteLoader } from '@/components/dashboard/RouteLoader'
 import { MobileNav, Sidebar } from '@/components/dashboard/Sidebar'
@@ -12,7 +13,6 @@ import { fetchMe } from '@/lib/admin'
 import { clearSession, readSession, saveSession, type Session } from '@/lib/session'
 
 const AdminPage = lazy(() => import('@/components/admin/AdminPage').then(({ AdminPage }) => ({ default: AdminPage })))
-const ChartsPage = lazy(() => import('@/components/charts/ChartsPage').then(({ ChartsPage }) => ({ default: ChartsPage })))
 
 const EXPIRED_MESSAGE = 'Tu sesión expiró o el token no es válido. Inicia sesión de nuevo.'
 const SIDEBAR_KEY = 'finmetrics.sidebar-collapsed'

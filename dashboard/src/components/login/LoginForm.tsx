@@ -63,9 +63,11 @@ export function LoginForm({ onLogin }: { onLogin: (session: Session) => void }) 
       )}
 
       <Button type="submit" disabled={submitting}
-        className="h-11 w-full justify-between rounded-md px-3">
+        className="login-submit h-11 w-full justify-between rounded-md px-3">
         {submitting ? 'Ingresando…' : 'Entrar'}
-        {submitting ? <CircleDashed aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
+        {submitting
+          ? <CircleDashed className="motion-safe:animate-spin" aria-hidden="true" />
+          : <ArrowRight className="login-submit-arrow" aria-hidden="true" />}
       </Button>
     </form>
   )

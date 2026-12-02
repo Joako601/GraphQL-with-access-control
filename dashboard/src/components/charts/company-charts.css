@@ -76,4 +76,25 @@
   }
 
   .company-series-switch > span { transition: translate 170ms cubic-bezier(.23, 1, .32, 1); }
+
+  .company-reconciliation[open] > div {
+    animation: reconciliation-enter 160ms ease-out;
+  }
+
+  /* React Bits Animated Content: stagger the two breakdowns as they mount. */
+  .company-breakdown > section {
+    animation: company-breakdown-enter 160ms cubic-bezier(.23, 1, .32, 1) both;
+  }
+
+  .company-breakdown > section + section { animation-delay: 35ms; }
+}
+
+@keyframes company-breakdown-enter {
+  from { opacity: 0.85; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes reconciliation-enter {
+  from { opacity: 0.6; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
 }

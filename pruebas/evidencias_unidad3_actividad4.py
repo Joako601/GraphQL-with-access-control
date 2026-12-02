@@ -98,7 +98,7 @@ def main():
         company_chart = tarjeta(page, "Flujo de caja")
         page.get_by_text("Conciliación del saldo", exact=True).click()
         expect(page.get_by_text("Coinciden.", exact=True)).to_be_visible()
-        expect(page.get_by_text("Último punto", exact=False)).to_contain_text("1,600.00")
+        expect(page.get_by_text("Último punto", exact=True).locator("..")).to_contain_text("1,600.00")
         page.get_by_text("Conciliación del saldo", exact=True).click()
         capture(page, "g04-empresa-26-30-oct")
 

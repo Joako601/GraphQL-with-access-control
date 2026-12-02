@@ -1,7 +1,8 @@
-import { ShieldAlert, ShieldCheck } from 'lucide-react'
+import { ArrowDownRight, ShieldAlert, ShieldCheck } from 'lucide-react'
 import type { GeneralBalance } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { Money } from './Money'
+
 export function RiskPanel({ data }: { data: GeneralBalance }) {
   const redAccounts = data.accounts.filter((account) => account.isInRed)
   const Icon = data.isInRed || data.accountsInRed > 0 ? ShieldAlert : ShieldCheck
@@ -25,9 +26,12 @@ export function RiskPanel({ data }: { data: GeneralBalance }) {
         {redAccounts.length > 0 && (
           <ul className="mt-2 divide-y divide-white/[.07]">
             {redAccounts.map((account) => (
-              <li key={account.accountId} className="flex flex-wrap justify-between gap-x-2 py-1.5 text-xs">
-                <span>{account.accountName}</span>
-                <Money value={account.closingBalance} className="text-[#ff9caa]" />
+              <li key={account.accountId} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2 text-xs">
+                <span className="flex min-w-0 items-center gap-2">
+                  <ArrowDownRight className="size-5 shrink-0 rounded bg-destructive/10 p-0.5 text-destructive" aria-hidden="true" />
+                  <span className="[overflow-wrap:anywhere]">{account.accountName}</span>
+                </span>
+                <Money value={account.closingBalance} className="font-medium text-[#ff9caa]" />
               </li>
             ))}
           </ul>
