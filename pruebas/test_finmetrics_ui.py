@@ -148,16 +148,36 @@ class FinMetricsUI(unittest.TestCase):
         page.get_by_role("complementary").get_by_role("link", name="Empresa", exact=True).click()
         expenses = page.get_by_role("region", name="Egresos por cuenta")
         expect(expenses).to_contain_text("$67,744.65")
-        expect(expenses.locator(".recharts-pie-sector")).to_have_count(4)
+        expect(expenses.locator(".expense-donut-segment")).to_have_count(4)
+        self.assertEqual(expenses.evaluate("el => getComputedStyle(el).animationName"), "none")
         bridge = page.get_by_role("region", name="Del saldo inicial al final")
         expect(bridge.locator(".recharts-bar-rectangle")).to_have_count(4)
-        expect(bridge).to_contain_text("$22,305.80")
         metrics = page.get_by_role("region", name="Indicadores generales")
         sizes = metrics.locator("dd > span:first-child").evaluate_all(
             "values => values.map(value => getComputedStyle(value).fontSize)"
         )
-        self.assertEqual(len(sizes), 4)
-        self.assertEqual(len(set(sizes)), 1)
+        self.assertEqual((len(sizes), len(set(sizes))), (4, 1))
+        page.get_by_text("Conciliación del saldo", exact=True).press("Enter")
+        expect(page.get_by_text("Último punto", exact=True).locator("..")).to_contain_text("$22,305.80")
+
+    def test_login_flux_lines_animate_and_follow_pointer(self):
+        page = self.browser.new_page(viewport={"width": 1440, "height": 900})
+        self.addCleanup(page.context.close)
+        page.add_init_script("""(() => {
+          const update = WebGL2RenderingContext.prototype.uniform4f;
+          WebGL2RenderingContext.prototype.uniform4f = function(...args) {
+            if (this.canvas.classList.contains('login-flux-lines')) window.cursorPull = args[3];
+            update.apply(this, args); };
+        })()""")
+        page.goto(DASHBOARD)
+        canvas = page.locator(".login-flux-lines")
+        page.wait_for_function("window.cursorPull === 0")
+        self.assertNotEqual(canvas.screenshot(), canvas.screenshot())
+        page.locator(".login-brand-panel").hover(position={"x": 170, "y": 170})
+        page.wait_for_function("window.cursorPull > 0.3")
+        page.emulate_media(reduced_motion="reduce")
+        page.wait_for_function("matchMedia('(prefers-reduced-motion: reduce)').matches")
+        self.assertEqual(canvas.screenshot(), canvas.screenshot())
 
     def test_login_visible_labels_and_password_toggle_on_mobile(self):
         page = self.browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")

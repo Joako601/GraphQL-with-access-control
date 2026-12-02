@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Money } from '@/components/dashboard/Money'
 import type { GeneralBalance } from '@/lib/api'
 import { balanceWaterfall, expenseSlices } from '@/lib/companyBreakdown'
@@ -14,6 +14,15 @@ function ExpenseDonut({ accounts }: Pick<GeneralBalance, 'accounts'>) {
   const slices = expenseSlices(accounts)
   const total = sumDecimals(slices.map(({ amount }) => amount))
   const totalValue = toChartNumber(total)
+  let start = 0
+  const segments = []
+  for (const [index, { id, value }] of slices.entries()) {
+    const length = value / totalValue * 100
+    const gap = slices.length > 1 ? Math.min(length / 5, 0.55) : 0
+    const offset = -start - gap / 2
+    start += length
+    segments.push({ id, length: length - gap, offset, color: SLICE_COLORS[index] })
+  }
 
   return (
     <section aria-labelledby="expense-mix-title" className="min-w-0 px-3 py-4 sm:px-5">
@@ -24,15 +33,15 @@ function ExpenseDonut({ accounts }: Pick<GeneralBalance, 'accounts'>) {
       ) : (
         <div className="mt-4 grid min-w-0 items-center gap-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
           <div className="relative mx-auto h-38 w-38" aria-hidden="true">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart accessibilityLayer={false}>
-                <Pie data={slices} dataKey="value" nameKey="label" innerRadius="78%" outerRadius="98%"
-                  startAngle={90} endAngle={-270} paddingAngle={slices.length > 1 ? 2 : 0}
-                  stroke="none" isAnimationActive={false}>
-                  {slices.map(({ id }, index) => <Cell key={id} fill={SLICE_COLORS[index]} />)}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
+            <svg viewBox="0 0 152 152" className="size-full">
+              <g transform="rotate(-90 76 76)" fill="none">
+                {segments.map(({ id, color, length, offset }) => (
+                  <circle key={id} className="expense-donut-segment" cx="76" cy="76" r="65.5"
+                    pathLength="100" stroke={color} strokeWidth="15" strokeDasharray={`${length} ${100 - length}`}
+                    strokeDashoffset={offset} />
+                ))}
+              </g>
+            </svg>
             <div className="pointer-events-none absolute inset-0 grid place-content-center text-center">
               <span className="text-xs text-muted-foreground">Total</span>
               <Money value={total} className="text-xs font-semibold" />
@@ -107,7 +116,7 @@ function BalanceBridge({ data }: { data: GeneralBalance }) {
 
 export function CompanyBreakdown({ data }: { data: GeneralBalance }) {
   return (
-    <div className="finmetrics-reveal grid min-w-0 divide-y divide-border border-b border-border @4xl/company:grid-cols-2 @4xl/company:divide-x @4xl/company:divide-y-0">
+    <div className="company-breakdown grid min-w-0 divide-y divide-border border-b border-border @4xl/company:grid-cols-2 @4xl/company:divide-x @4xl/company:divide-y-0">
       <ExpenseDonut accounts={data.accounts} />
       <BalanceBridge data={data} />
     </div>
