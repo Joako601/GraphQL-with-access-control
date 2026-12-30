@@ -31,7 +31,8 @@ class RoleQuery:
         return [Role(**row) for row in role_service.listar_roles(active_only)]
 
     @strawberry.field
-    def role(self, id: strawberry.ID) -> Optional[Role]:
+    def role(self, info: strawberry.Info, id: strawberry.ID) -> Optional[Role]:
+        exigir_permiso(leer_actor(info), "roles.read", alternativo="roles.write")
         try:
             return Role(**role_service.obtener_rol_o_error(id))
         except AppError:

@@ -18,12 +18,10 @@ from models.types import (
     User,
 )
 from models.role_types import Role
-from repositories import company_repository
 from schema.finance_schema import FinanceMutation, FinanceQuery
 from schema.role_schema import RoleMutation, RoleQuery
 from services import company_service, user_service
 from services.auth import leer_actor
-from services.validators import parse_id
 
 
 # ==================================================
@@ -34,12 +32,12 @@ from services.validators import parse_id
 class Query:
 
     @strawberry.field
-    def companies(self, active_only: Optional[bool] = None) -> List[Company]:
-        return [Company(**row) for row in company_service.listar_empresas(active_only)]
+    def companies(self, info: strawberry.Info, active_only: Optional[bool] = None) -> List[Company]:
+        return [Company(**row) for row in company_service.listar_empresas(active_only, leer_actor(info))]
 
     @strawberry.field
-    def company(self, id: strawberry.ID) -> Optional[Company]:
-        row = company_repository.obtener_empresa(parse_id(id))
+    def company(self, info: strawberry.Info, id: strawberry.ID) -> Optional[Company]:
+        row = company_service.consultar_empresa(id, leer_actor(info))
         return Company(**row) if row else None
 
     @strawberry.field(description="Unidad III: membresía, empresa, rol y permisos del token de la sesión.")
@@ -78,12 +76,12 @@ class Mutation:
         return Company(**company_service.crear_empresa(input))
 
     @strawberry.mutation
-    def update_company(self, input: UpdateCompanyInput) -> Company:
-        return Company(**company_service.actualizar_empresa(input))
+    def update_company(self, info: strawberry.Info, input: UpdateCompanyInput) -> Company:
+        return Company(**company_service.actualizar_empresa(input, leer_actor(info)))
 
     @strawberry.mutation
-    def deactivate_company(self, id: strawberry.ID) -> Company:
-        return Company(**company_service.desactivar_empresa(id))
+    def deactivate_company(self, info: strawberry.Info, id: strawberry.ID) -> Company:
+        return Company(**company_service.desactivar_empresa(id, leer_actor(info)))
 
     # ---------- Día 2: usuarios ----------
 
