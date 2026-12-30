@@ -68,10 +68,10 @@ export function companyIdFromToken(token: string): string {
   throw new ApiError('El token no es válido o ya venció', 'UNAUTHENTICATED')
 }
 
-/** The schema has no `me` query: the public `company(id)` query resolves the name of the token's company. */
+/** Resolves the name of the company in the token. `company(id)` requires the token and only returns that company. */
 export async function fetchCompanyName(token: string): Promise<string> {
   const id = companyIdFromToken(token)
-  const data = await gql<{ company: { name: string } | null }>(COMPANY, { id })
+  const data = await gql<{ company: { name: string } | null }>(COMPANY, { id }, token)
   return data.company?.name ?? `Empresa ${id}`
 }
 

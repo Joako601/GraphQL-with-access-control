@@ -1,4 +1,5 @@
 from repositories import company_repository as repo
+from repositories import user_repository
 from services.validators import AppError, parse_id, validar_email, validar_nombre, validar_rfc
 
 
@@ -24,13 +25,42 @@ def crear_empresa(data):
     return repo.crear_empresa(name, data.legal_name, tax_id, email, data.phone)
 
 
-def listar_empresas(active_only):
-    return repo.obtener_empresas(active_only)
+def _exigir_usuario_activo(actor):
+    usuario = user_repository.obtener_usuario(actor["user_id"])
+    if not usuario or not usuario["is_active"]:
+        raise AppError("El usuario está inactivo")
 
 
-def actualizar_empresa(data):
+def _exigir_admin_principal(actor, company_id):
+    """Solo el administrador principal cambia los datos de su empresa. Se revisa antes de buscar la empresa
+    para no revelar si existe una ajena."""
+    if actor["company_id"] != parse_id(company_id, "ID de empresa"):
+        raise AppError("El token no pertenece a esta empresa")
+    _exigir_usuario_activo(actor)
+    if not actor["is_admin"]:
+        raise AppError("Solo el administrador principal puede modificar la empresa")
+
+
+def listar_empresas(active_only, actor):
+    """La empresa del token: las demás no se muestran."""
+    _exigir_usuario_activo(actor)
+    empresa = repo.obtener_empresa(actor["company_id"])
+    if active_only and not empresa["is_active"]:
+        return []
+    return [empresa]
+
+
+def consultar_empresa(company_id, actor):
+    """Una empresa ajena responde igual que una inexistente: None."""
+    _exigir_usuario_activo(actor)
+    if actor["company_id"] != parse_id(company_id, "ID de empresa"):
+        return None
+    return repo.obtener_empresa(actor["company_id"])
+
+
+def actualizar_empresa(data, actor):
+    _exigir_admin_principal(actor, data.id)
     empresa = obtener_empresa_o_error(data.id)
-
 
     campos = {}
     if data.name is not None:
@@ -52,6 +82,7 @@ def actualizar_empresa(data):
     return repo.actualizar_empresa(empresa["id"], campos)
 
 
-def desactivar_empresa(company_id):
+def desactivar_empresa(company_id, actor):
+    _exigir_admin_principal(actor, company_id)
     empresa = obtener_empresa_o_error(company_id)
     return repo.desactivar_empresa(empresa["id"])
